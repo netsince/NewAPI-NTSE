@@ -18,4 +18,4 @@ For commercial licensing, please contact support@quantumnous.com
 */
 export { CTA } from './sections/cta'
 export { Hero } from './sections/hero'
-export { Narrative } from './sections/narrative'
+export { Chapters } from './sections/chapters'

@@ -139,7 +139,10 @@ export function Hero(props: HeroProps) {
           <span className='text-muted-foreground'>{t('Endpoint')}</span>
         </div>
 
-        <h1 className='mt-8 text-center text-[clamp(2.75rem,8.5vw,7rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-balance'>
+        {/* No per-line `overflow-hidden` reveal here: at these sizes the line
+            box is shorter than the CJK glyphs, so clipping the line also
+            clips the characters. A plain fade-and-rise keeps them intact. */}
+        <h1 className='landing-animate-fade-up mt-8 text-center text-[clamp(2.75rem,8.5vw,7rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance'>
           {t('Unified API Gateway for')}
           <br />
           <span className='text-muted-foreground'>
