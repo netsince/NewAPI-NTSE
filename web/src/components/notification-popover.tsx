@@ -31,12 +31,12 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import {
-  Popover,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@/components/ui/popover'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -204,7 +204,7 @@ function NoticeContent({
   }
 
   return (
-    <ScrollArea className='h-[min(52vh,28rem)] pr-3'>
+    <ScrollArea className='h-full pr-3'>
       <RichContent breaks content={notice} />
     </ScrollArea>
   )
@@ -239,7 +239,7 @@ function AnnouncementsContent({
   }
 
   return (
-    <ScrollArea className='h-[min(52vh,28rem)] pr-3'>
+    <ScrollArea className='h-full pr-3'>
       <div className='flex flex-col'>
         {announcements.map((item, idx) => {
           const announcementKey = getAnnouncementRenderKey(item)
@@ -303,8 +303,8 @@ export function NotificationPopover({
 }: NotificationPopoverProps) {
   const { t } = useTranslation()
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger
         render={
           <Button
             variant='ghost'
@@ -323,23 +323,25 @@ export function NotificationPopover({
             {unreadCount > 99 ? '99+' : unreadCount}
           </Badge>
         ) : null}
-      </PopoverTrigger>
+      </DialogTrigger>
 
-      <PopoverContent
-        align='end'
-        sideOffset={8}
-        className='w-[min(26rem,calc(100vw-1rem))] gap-3 p-3'
+      {/* Half-screen panel over a blurred backdrop. The bell used to open a
+          small anchored popover, which was hard to read on a phone. */}
+      <DialogContent
+        overlayClassName='bg-background/70 backdrop-blur-lg'
+        className='bg-background z-60 flex h-[50dvh] max-h-[50dvh] w-[calc(100vw-2rem)] max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-hidden p-4 sm:max-w-lg'
       >
-        <PopoverHeader className='gap-1 px-1'>
-          <PopoverTitle>{t('System Announcements')}</PopoverTitle>
+        <DialogHeader className='gap-1'>
+          <DialogTitle>{t('System Announcements')}</DialogTitle>
           <p className='text-muted-foreground text-xs'>
             {t('Latest platform updates and notices')}
           </p>
-        </PopoverHeader>
+        </DialogHeader>
 
         <Tabs
           value={activeTab}
           onValueChange={onTabChange as (value: string) => void}
+          className='flex min-h-0 flex-1 flex-col'
         >
           <TabsList className='grid w-full grid-cols-2'>
             <TabsTrigger value='notice' className='gap-1.5'>
@@ -352,11 +354,11 @@ export function NotificationPopover({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value='notice' className='mt-2'>
+          <TabsContent value='notice' className='mt-2 min-h-0 flex-1'>
             <NoticeContent notice={notice} loading={loading} t={t} />
           </TabsContent>
 
-          <TabsContent value='announcements' className='mt-2'>
+          <TabsContent value='announcements' className='mt-2 min-h-0 flex-1'>
             <AnnouncementsContent
               announcements={announcements}
               loading={loading}
@@ -370,7 +372,7 @@ export function NotificationPopover({
             {t('Close')}
           </Button>
         </div>
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   )
 }
