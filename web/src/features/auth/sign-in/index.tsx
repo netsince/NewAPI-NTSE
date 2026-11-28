@@ -32,34 +32,40 @@ export function SignIn() {
 
   return (
     <AuthLayout>
-      <div className='w-full space-y-8'>
-        <div className='space-y-2'>
-          <h2 className='text-center text-2xl font-semibold tracking-tight sm:text-left'>
-            {t('Sign in')}
-          </h2>
-          {!status?.self_use_mode_enabled &&
-            status?.register_enabled !== false && (
-              <p className='text-muted-foreground text-left text-sm sm:text-base'>
-                {t("Don't have an account?")}{' '}
-                <Link
-                  to='/sign-up'
-                  className='hover:text-primary font-medium underline underline-offset-4'
-                >
-                  {t('Sign up')}
-                </Link>
-                .
-              </p>
-            )}
+      <div className='w-full'>
+        <div className='flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
+          <span className='text-primary'>01</span>
+          <span aria-hidden className='bg-border h-px w-6' />
+          <span className='text-muted-foreground'>{t('Console')}</span>
         </div>
 
-        <UserAuthForm redirectTo={redirect} />
+        <h2 className='mt-5 text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.03em]'>
+          {t('Sign in')}
+        </h2>
 
-        <TermsFooter
-          variant='sign-in'
-          status={status}
-          className='text-center'
-        />
+        {!status?.self_use_mode_enabled &&
+          status?.register_enabled !== false && (
+            <p className='text-muted-foreground mt-2 text-sm'>
+              {t("Don't have an account?")}{' '}
+              <Link
+                to='/sign-up'
+                className='text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground'
+              >
+                {t('Sign up')}
+              </Link>
+            </p>
+          )}
       </div>
+
+      <div className='mt-8'>
+        <UserAuthForm redirectTo={redirect} />
+      </div>
+
+      <TermsFooter
+        variant='sign-in'
+        status={status}
+        className='text-muted-foreground mt-8 text-center text-xs'
+      />
     </AuthLayout>
   )
 }
