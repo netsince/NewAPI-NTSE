@@ -20,32 +20,78 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
-import { convertDetectedLanguage } from './languages'
-import en from './locales/en.json'
-import fr from './locales/fr.json'
-import ja from './locales/ja.json'
-import ru from './locales/ru.json'
-import vi from './locales/vi.json'
-import zhTW from './locales/zh-TW.json'
-import zhCN from './locales/zh.json'
+import {
+  convertDetectedLanguage,
+  type InterfaceLanguageCode,
+} from './languages'
 
-export const resources = {
-  en,
-  zhCN,
-  fr,
-  ru,
-  ja,
-  vi,
-  zhTW,
-} as const
+/**
+ * Interface languages shipped with this build.
+ *
+ * Each entry is a dynamic import, so the translations become their own
+ * chunk and are requested over the network only when that language is
+ * actually selected. Bundling every locale into the entry chunk cost
+ * ~1.2 MB gzipped on first load; only the active language is needed.
+ */
+const localeLoaders: Record<
+  InterfaceLanguageCode,
+  () => Promise<{ default: Record<string, Record<string, string>> }>
+> = {
+  en: () => import('./locales/en.json'),
+  zhCN: () => import('./locales/zh.json'),
+  zhTW: () => import('./locales/zh-TW.json'),
+}
 
-i18n
+export const SUPPORTED_INTERFACE_LANGUAGES = Object.keys(
+  localeLoaders
+) as InterfaceLanguageCode[]
+
+/**
+ * Minimal i18next backend: resolves a language code through `localeLoaders`.
+ *
+ * Written by hand instead of pulling in `i18next-http-backend` because the
+ * loader map is already the single source of truth for supported languages,
+ * and the bundler hashes and caches the resulting chunks for us.
+ */
+const lazyLocaleBackend = {
+  type: 'backend' as const,
+  init: (): void => undefined,
+  read: (
+    language: string,
+    _namespace: string,
+    callback: (error: unknown, resources?: Record<string, unknown>) => void
+  ): void => {
+    const load = localeLoaders[language as InterfaceLanguageCode]
+    if (!load) {
+      callback(new Error(`Unsupported interface language: ${language}`))
+      return
+    }
+    load().then(
+      (module) => callback(null, module.default),
+      (error: unknown) => callback(error)
+    )
+  },
+}
+
+void i18n
+  .use(lazyLocaleBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
+
+/**
+ * Resolves once the active language has been downloaded.
+ *
+ * The app must await this before the first render: unlike bundled
+ * resources, the dictionary is not available synchronously, and rendering
+ * early would flash raw keys.
+ */
+export const i18nReady: Promise<unknown> = i18n
   .init({
-    resources,
-    fallbackLng: 'en',
-    supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
+    // Keys are the English source strings, so a missing translation falls
+    // back to readable English text. Declaring `en` as fallbackLng instead
+    // would make i18next download English for every visitor as well.
+    fallbackLng: false,
+    supportedLngs: SUPPORTED_INTERFACE_LANGUAGES,
     load: 'currentOnly',
     nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)
     debug: import.meta.env.DEV,
@@ -56,9 +102,22 @@ i18n
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       // Browsers report `zh-CN`/`zh-TW`/`zh`; map them onto our `zhCN`/`zhTW`
-      // codes (non-Chinese codes pass through for normal supportedLngs matching).
-      convertDetectedLanguage,
+      // codes. Anything this build does not ship (including a language code
+      // left in localStorage by an older release) resolves to `en`, so the
+      // detector can never select a language that has no chunk to load.
+      convertDetectedLanguage: (value: string) => {
+        const mapped = convertDetectedLanguage(value)
+        return SUPPORTED_INTERFACE_LANGUAGES.includes(
+          mapped as InterfaceLanguageCode
+        )
+          ? mapped
+          : 'en'
+      },
     },
+  })
+  .catch(() => {
+    // A failed download must not block the app; render with source keys.
+    return undefined
   })
 
 export default i18n

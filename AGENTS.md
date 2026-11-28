@@ -37,8 +37,9 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 
 ### Frontend (`web/src/i18n/`)
 - Library: `i18next` + `react-i18next` + `i18next-browser-languagedetector`
-- Languages: en (base), zh (fallback), zh-TW, fr, ru, ja, vi
+- Languages: en (base), zh (Simplified Chinese), zh-TW (Traditional Chinese). This fork ships three; upstream also carries fr/ru/ja/vi.
 - Translation files: `web/src/i18n/locales/{lang}.json` — flat JSON, keys are English source strings
+- Loading: each locale is a dynamic `import()` in `web/src/i18n/config.ts`, so it becomes its own chunk fetched only when that language is active. Never add a static `import` for a locale file — that puts every translation back into the entry chunk. `main.tsx` awaits the exported `i18nReady` promise before the first render.
 - Usage: `useTranslation()` hook, call `t('English key')` in components
 - CLI tools: `bun run i18n:sync` (from `web/`)
 
