@@ -16,24 +16,27 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { cn } from '@/lib/utils'
-
-interface ConnectionLineProps {
-  direction?: 'left' | 'right'
-}
+import { motion, useScroll, useSpring } from 'motion/react'
 
 /**
- * Connection line between gateway and icon columns
+ * Page-level scroll indicator: one hairline that fills as the reader advances.
+ *
+ * Purely decorative, so it is hidden from assistive technology and needs no
+ * reduced-motion branch (it never animates on its own, only with scrolling).
  */
-export function ConnectionLine({ direction = 'left' }: ConnectionLineProps) {
-  const gradientClass =
-    direction === 'left'
-      ? 'from-amber-500/60 to-amber-500/20'
-      : 'from-amber-500/20 to-amber-500/60'
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 26,
+    restDelta: 0.001,
+  })
 
   return (
-    <div className='hidden lg:block'>
-      <div className={cn('h-[2px] w-24 bg-gradient-to-r', gradientClass)} />
-    </div>
+    <motion.div
+      aria-hidden
+      style={{ scaleX }}
+      className='bg-primary fixed inset-x-0 top-0 z-50 h-0.5 origin-left'
+    />
   )
 }

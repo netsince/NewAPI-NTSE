@@ -17,29 +17,29 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { useStatus } from '@/hooks/use-status'
-
-import { RequestTrace } from '../request-trace'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
 }
 
-/**
- * Landing hero.
- *
- * Editorial rather than decorative: a hairline grid, mono micro-labels and a
- * single accent instead of gradient washes, glow blobs and a pulsing badge, so
- * the page reads like an operations console rather than another AI SaaS
- * template. Navigation stays in the site header; this block only states what
- * the gateway does and shows what one endpoint resolves to.
- */
-const GATEWAY_PROTOCOLS = [
+const GRID_LINES =
+  'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)'
+const GRID_MASK_WIDE =
+  'radial-gradient(ellipse 70% 60% at 50% 38%, black 10%, transparent 85%)'
+const VIGNETTE =
+  'radial-gradient(ellipse 60% 50% at 50% 0%, var(--foreground) 0%, transparent 70%)'
+const GRID_MASK_TIGHT =
+  'radial-gradient(ellipse 55% 50% at 50% 32%, black 0%, transparent 72%)'
+
+const PROTOCOLS = [
   'OpenAI',
   'Anthropic',
   'Gemini',
@@ -48,105 +48,166 @@ const GATEWAY_PROTOCOLS = [
   'Realtime',
 ] as const
 
+/**
+ * Full-viewport opening frame.
+ *
+ * Depth comes from three hairline layers translated at different rates against
+ * the scroll position, not from colour: a fine grid, a coarse grid and a
+ * monochrome vignette. The headline lifts and dims as the reader leaves.
+ * Every transform is skipped when the user prefers reduced motion.
+ */
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
   const docsUrl =
     (status?.docs_link as string | undefined) || 'https://docs.newapi.pro'
   const systemName = (status?.system_name as string | undefined) || 'NTSE'
+  const sectionRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+
+  const gridFineY = useTransform(scrollYProgress, [0, 1], ['0%', '14%'])
+  const gridCoarseY = useTransform(scrollYProgress, [0, 1], ['0%', '34%'])
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -160])
+  const titleScale = useTransform(scrollYProgress, [0, 1], [1, 0.93])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0])
+  const protocolsY = useTransform(scrollYProgress, [0, 1], [0, 70])
+  const cueOpacity = useTransform(scrollYProgress, [0, 0.12], [1, 0])
 
   return (
     <section
-      className={`relative border-b border-border pt-16 md:pt-20 ${props.className ?? ''}`}
+      ref={sectionRef}
+      className={`relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden border-b border-border py-24 ${props.className ?? ''}`}
     >
-      {/* Rail: identity only. The site header already owns navigation. */}
-      <div className='border-b border-border'>
-        <div className='mx-auto flex max-w-6xl items-center gap-2.5 px-6 py-3 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
-          <span aria-hidden className='bg-primary size-1.5 shrink-0' />
-          <span className='text-foreground truncate'>{systemName}</span>
-          <span aria-hidden className='text-border'>
-            /
-          </span>
-          <span className='text-muted-foreground truncate'>
-            {t('AI Application Infrastructure Foundation')}
-          </span>
-        </div>
+      {/* Hairline depth layers */}
+      <motion.div
+        aria-hidden
+        style={{
+          ...(reduceMotion ? {} : { y: gridFineY }),
+          backgroundImage: GRID_LINES,
+          backgroundSize: '2.5rem 2.5rem',
+          maskImage: GRID_MASK_WIDE,
+          WebkitMaskImage: GRID_MASK_WIDE,
+          opacity: 0.55,
+        }}
+        className='pointer-events-none absolute inset-0 z-0'
+      />
+      <motion.div
+        aria-hidden
+        style={{
+          ...(reduceMotion ? {} : { y: gridCoarseY }),
+          backgroundImage: GRID_LINES,
+          backgroundSize: '10rem 10rem',
+          maskImage: GRID_MASK_TIGHT,
+          WebkitMaskImage: GRID_MASK_TIGHT,
+          opacity: 0.9,
+        }}
+        className='pointer-events-none absolute inset-0 z-0'
+      />
+      <div
+        aria-hidden
+        style={{ backgroundImage: VIGNETTE }}
+        className='pointer-events-none absolute inset-0 z-0 opacity-[0.06]'
+      />
+
+      {/* Rail */}
+      <div className='absolute inset-x-0 top-16 z-10 mx-auto flex w-full max-w-6xl items-center gap-2.5 px-6 py-3 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
+        <span aria-hidden className='bg-primary size-1.5 shrink-0' />
+        <span className='text-foreground truncate'>{systemName}</span>
+        <span aria-hidden className='text-border'>
+          /
+        </span>
+        <span className='text-muted-foreground truncate'>
+          {t('AI Application Infrastructure Foundation')}
+        </span>
       </div>
 
-      <div className='mx-auto max-w-6xl'>
-        <div className='grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_26rem]'>
-          {/* Statement */}
-          <div className='border-border px-6 py-14 lg:border-r lg:py-20'>
-            <div className='flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
-              <span className='text-primary'>01</span>
-              <span aria-hidden className='bg-border h-px w-6' />
-              <span className='text-muted-foreground'>{t('Endpoint')}</span>
-            </div>
+      {/* Statement */}
+      <motion.div
+        style={
+          reduceMotion ? undefined : { y: titleY, scale: titleScale, opacity: contentOpacity }
+        }
+        className='relative z-10 mx-auto w-full max-w-6xl px-6 py-10'
+      >
+        <div className='flex items-center justify-center gap-2 font-mono text-[10.5px] tracking-[0.24em] uppercase'>
+          <span className='text-primary'>01</span>
+          <span aria-hidden className='bg-border h-px w-8' />
+          <span className='text-muted-foreground'>{t('Endpoint')}</span>
+        </div>
 
-            <h1 className='mt-8 text-[clamp(2.25rem,4.4vw,3.75rem)] leading-[0.98] font-semibold tracking-[-0.035em]'>
-              {t('Unified API Gateway for')}
-              <br />
-              {t('Vast Range of AI Models')}
-            </h1>
+        <h1 className='mt-8 text-center text-[clamp(2.75rem,8.5vw,7rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-balance'>
+          {t('Unified API Gateway for')}
+          <br />
+          <span className='text-muted-foreground'>
+            {t('Vast Range of AI Models')}
+          </span>
+        </h1>
 
-            <div className='mt-10 flex flex-wrap items-center gap-x-5 gap-y-3'>
-              {props.isAuthenticated ? (
-                <Button
-                  className='group h-10 rounded-sm px-5 text-sm font-medium'
-                  render={<Link to='/dashboard' />}
-                >
-                  {t('Go to Dashboard')}
-                  <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                </Button>
-              ) : (
-                <>
-                  <Button
-                    className='group h-10 rounded-sm px-5 text-sm font-medium'
-                    render={<Link to='/sign-up' />}
-                  >
-                    {t('Get Started')}
-                    <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
-                  </Button>
-                  <Button
-                    variant='outline'
-                    className='border-border hover:bg-muted/50 h-10 rounded-sm px-5 text-sm font-medium'
-                    render={<Link to='/pricing' />}
-                  >
-                    {t('View Pricing')}
-                  </Button>
-                </>
-              )}
-
-              <a
-                href={docsUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors'
+        <div className='mt-12 flex flex-wrap items-center justify-center gap-x-5 gap-y-3'>
+          {props.isAuthenticated ? (
+            <Button
+              className='group h-11 rounded-sm px-6 text-sm font-medium'
+              render={<Link to='/dashboard' />}
+            >
+              {t('Go to Dashboard')}
+              <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+            </Button>
+          ) : (
+            <>
+              <Button
+                className='group h-11 rounded-sm px-6 text-sm font-medium'
+                render={<Link to='/sign-up' />}
               >
-                {t('Docs')}
-                <ArrowUpRight className='size-3.5' aria-hidden />
-              </a>
-            </div>
-          </div>
+                {t('Get Started')}
+                <ArrowRight className='ml-1.5 size-4 transition-transform duration-200 group-hover:translate-x-0.5' />
+              </Button>
+              <Button
+                variant='outline'
+                className='border-border hover:bg-muted/50 h-11 rounded-sm px-6 text-sm font-medium'
+                render={<Link to='/pricing' />}
+              >
+                {t('View Pricing')}
+              </Button>
+            </>
+          )}
 
-          {/* Evidence: what one endpoint actually resolves to. */}
-          <div className='px-6 py-14 lg:py-20'>
-            <RequestTrace />
-          </div>
+          <a
+            href={docsUrl}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors'
+          >
+            {t('Docs')}
+            <ArrowUpRight className='size-3.5' aria-hidden />
+          </a>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Protocol strip */}
-      <div className='border-t border-border'>
-        <div className='mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
-          <span className='text-primary'>02</span>
-          {GATEWAY_PROTOCOLS.map((name) => (
+      {/* Protocol strip + scroll cue */}
+      <motion.div
+        style={reduceMotion ? undefined : { y: protocolsY, opacity: contentOpacity }}
+        className='relative z-10 mx-auto mt-20 w-full max-w-6xl px-6'
+      >
+        <div className='border-border flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t pt-5 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
+          {PROTOCOLS.map((name) => (
             <span key={name} className='text-muted-foreground'>
               {name}
             </span>
           ))}
         </div>
-      </div>
+
+        <motion.div
+          style={reduceMotion ? undefined : { opacity: cueOpacity }}
+          className='text-muted-foreground mt-6 flex items-center justify-center gap-2 font-mono text-[10px] tracking-[0.24em] uppercase'
+        >
+          <ArrowDown className='size-3 animate-bounce' aria-hidden />
+          <span>scroll</span>
+        </motion.div>
+      </motion.div>
     </section>
   )
 }
