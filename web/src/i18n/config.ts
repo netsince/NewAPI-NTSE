@@ -58,7 +58,7 @@ const lazyLocaleBackend = {
   init: (): void => undefined,
   read: (
     language: string,
-    _namespace: string,
+    namespace: string,
     callback: (error: unknown, resources?: Record<string, unknown>) => void
   ): void => {
     const load = localeLoaders[language as InterfaceLanguageCode]
@@ -67,7 +67,12 @@ const lazyLocaleBackend = {
       return
     }
     load().then(
-      (module) => callback(null, module.default),
+      // The bundled JSON is `{ translation: { ... } }`; a backend must hand
+      // i18next the payload of the *requested namespace*, not the wrapper.
+      // Returning the wrapper makes every lookup miss, and because the keys
+      // are the English source strings the miss is invisible (the UI just
+      // renders English instead of the active locale).
+      (module) => callback(null, module.default[namespace]),
       (error: unknown) => callback(error)
     )
   },
