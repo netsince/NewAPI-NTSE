@@ -23,7 +23,7 @@ This is an AI API gateway/proxy built with Go. It aggregates 40+ upstream AI pro
 - `tokenkit/` is an independent Go module for text and image token counting and estimation; request parsing, file loading, and billing stay in the host.
 - `pluginkit/` is an independent Go module for the plugin API v1 contract, its documents, the plugin utilities and the moejs execution layer; `pkg/jsplugin/` keeps the registry, routing and CLI and re-exports pluginkit's names.
 - JavaScript task plugins live in `plugins/tasks/`, run through `pluginkit/` and `pkg/jsplugin/`, and integrate with host task polling and settlement.
-- `web/` is the React frontend (see `web/AGENTS.md`); `electron/` is the desktop wrapper.
+- `web/` is the React frontend (see `web/AGENTS.md`).
 
 ## Internationalization (i18n)
 
