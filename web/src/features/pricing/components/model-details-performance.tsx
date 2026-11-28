@@ -130,12 +130,12 @@ export function ModelDetailsPerformance(props: { model: PricingModel }) {
     staleTime: 60 * 1000,
   })
   const groups = useMemo(
-    () => metricsQuery.data?.data.groups ?? [],
+    () => metricsQuery.data?.data?.groups ?? [],
     [metricsQuery.data]
   )
-  const summary = metricsQuery.data?.data.summary
+  const summary = metricsQuery.data?.data?.summary
   const series = useMemo(
-    () => metricsQuery.data?.data.series ?? [],
+    () => metricsQuery.data?.data?.series ?? [],
     [metricsQuery.data]
   )
   const performances = useMemo<PerformanceRow[]>(

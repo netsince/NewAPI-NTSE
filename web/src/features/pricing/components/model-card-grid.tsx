@@ -69,8 +69,8 @@ export const ModelCardGrid = memo(function ModelCardGrid(
     for (const model of perfQuery.data?.data?.models ?? []) {
       map.set(model.model_name, {
         ...model,
-        window_start: perfQuery.data?.data.window_start,
-        window_end: perfQuery.data?.data.window_end,
+        window_start: perfQuery.data?.data?.window_start,
+        window_end: perfQuery.data?.data?.window_end,
       })
     }
     for (const [name, series] of Object.entries(
