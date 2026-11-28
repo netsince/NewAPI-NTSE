@@ -89,13 +89,7 @@ export function Hero(props: HeroProps) {
               {t('Vast Range of AI Models')}
             </h1>
 
-            <p className='text-muted-foreground mt-6 max-w-lg text-[15px] leading-relaxed'>
-              {t(
-                'Access a vast selection of models via a standard, unified API protocol. Power AI applications, manage digital assets, and connect the Future.'
-              )}
-            </p>
-
-            <div className='mt-9 flex flex-wrap items-center gap-x-5 gap-y-3'>
+            <div className='mt-10 flex flex-wrap items-center gap-x-5 gap-y-3'>
               {props.isAuthenticated ? (
                 <Button
                   className='group h-10 rounded-sm px-5 text-sm font-medium'

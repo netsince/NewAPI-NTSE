@@ -16,74 +16,41 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings, Zap, BarChart3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { AnimateInView } from '@/components/animate-in-view'
+/**
+ * Three steps, names only.
+ *
+ * Each step used to carry a sentence of copy and a rounded icon tile; the
+ * sequence is what a reader needs, so the decoration and the paragraphs are
+ * gone.
+ */
+const STEPS = ['Configure', 'Connect', 'Monitor'] as const
 
 export function HowItWorks() {
   const { t } = useTranslation()
 
-  const steps = [
-    {
-      num: '1',
-      title: t('Configure'),
-      desc: t(
-        'Add your API keys, set up channels and configure access permissions'
-      ),
-      icon: <Settings className='size-6' strokeWidth={1.5} />,
-    },
-    {
-      num: '2',
-      title: t('Connect'),
-      desc: t(
-        'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
-      ),
-      icon: <Zap className='size-6' strokeWidth={1.5} />,
-    },
-    {
-      num: '3',
-      title: t('Monitor'),
-      desc: t('Track usage, costs and performance with real-time analytics'),
-      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
-    },
-  ]
-
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
-            {t('How It Works')}
-          </p>
-          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            {t('Three steps to get started')}
-          </h2>
-        </AnimateInView>
-
-        <div className='grid gap-8 md:grid-cols-3 md:gap-12'>
-          {steps.map((step, i) => (
-            <AnimateInView
-              key={step.num}
-              delay={i * 150}
-              animation='fade-up'
-              className='relative flex flex-col items-center text-center'
-            >
-              <div className='relative mb-6'>
-                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-2xl border transition-colors'>
-                  {step.icon}
-                </div>
-                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
-                  {step.num}
-                </div>
-              </div>
-              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
-              <p className='text-muted-foreground max-w-[240px] text-sm leading-relaxed'>
-                {step.desc}
-              </p>
-            </AnimateInView>
-          ))}
+    <section className='border-b border-border'>
+      <div className='mx-auto max-w-6xl px-6 py-14 md:py-16'>
+        <div className='flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
+          <span className='text-primary'>04</span>
+          <span aria-hidden className='bg-border h-px w-6' />
+          <span className='text-muted-foreground'>{t('How It Works')}</span>
         </div>
+
+        <ol className='bg-border mt-8 grid grid-cols-1 gap-px md:grid-cols-3'>
+          {STEPS.map((step, index) => (
+            <li key={step} className='bg-background px-6 py-8'>
+              <span className='text-primary font-mono text-[10.5px] tracking-[0.16em] tabular-nums'>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className='text-foreground mt-3 block text-lg font-medium tracking-tight'>
+                {t(step)}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )
