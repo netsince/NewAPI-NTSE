@@ -44,11 +44,13 @@ const CAPABILITIES = [
 
 const STEPS = ['Configure', 'Connect', 'Monitor'] as const
 
+/** Horizontal fades so panned content dissolves at the edges. */
+const EDGE_FADE =
+  'linear-gradient(to right, transparent, black 7%, black 93%, transparent)'
+
 /**
- * Scroll progress is published as a single CSS custom property (`--p`) on the
- * scene, and every layer derives its own transform from it in CSS (calc/min/
- * max). That keeps one subscriber per scene instead of one animated element
- * per layer, and avoids binding MotionValues to element styles.
+ * Every scene publishes its progress as `--p` (0 → 1) on the section, and the
+ * layers derive their own motion from it in CSS. One subscriber per scene.
  */
 function useSceneProgress<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -70,20 +72,14 @@ const GHOST_STYLE: CSSProperties = {
   opacity: 'calc(min(1, var(--p, 0) * 6) * (1 - max(0, var(--p, 0) - 0.78) * 4.5))',
 }
 
-const LAYER_STYLE: CSSProperties = {
-  transform: 'translateY(calc(70px - 140px * var(--p, 0)))',
-  opacity: 'calc(min(1, var(--p, 0) * 5) * (1 - max(0, var(--p, 0) - 0.86) * 7))',
-}
-
-interface ChapterProps {
+interface SceneProps {
   index: string
   label: string
   children: ReactNode
 }
 
-/** A pinned scene: the section is taller than the viewport, the inner block
- * sticks, and `--p` runs 0 → 1 across the pinned stretch. */
-function Chapter({ index, label, children }: ChapterProps) {
+/** Shared shell: a pinned stage that holds `--p` for its own scroll stretch. */
+function Scene({ index, label, children }: SceneProps) {
   const ref = useSceneProgress<HTMLElement>()
 
   return (
@@ -107,36 +103,127 @@ function Chapter({ index, label, children }: ChapterProps) {
             <span aria-hidden className='bg-primary/60 h-px w-10' />
             <span className='text-muted-foreground'>{label}</span>
           </div>
-
-          <div style={LAYER_STYLE} className='mt-10'>
-            {children}
-          </div>
+          <div className='mt-8'>{children}</div>
         </div>
       </div>
     </section>
   )
 }
 
-interface RevealProps {
-  order: number
-  total: number
-  className?: string
-  children: ReactNode
-}
+/** 02 — two counter-running rows: vertical scroll becomes horizontal drift. */
+function ProtocolDrift() {
+  const rowA = PROTOCOLS.slice(0, 3)
+  const rowB = PROTOCOLS.slice(3)
 
-/** Each row owns a slice of the scene's progress; CSS does the interpolation. */
-function Reveal({ order, total, className, children }: RevealProps) {
-  const from = 0.08 + (order / total) * 0.45
-  const style = {
-    '--from': from.toFixed(4),
-    opacity: 'clamp(0, calc((var(--p, 0) - var(--from)) / 0.1), 1)',
-    transform:
-      'translateY(calc(20px - 20px * clamp(0, calc((var(--p, 0) - var(--from)) / 0.1), 1)))',
-  } as CSSProperties
+  // Each row is doubled so the marquee never runs out of content, and the
+  // edge mask fades the entering/leaving words instead of hard-clipping them.
+  const rows = [
+    {
+      items: [...rowA, ...rowA, ...rowA],
+      transform: 'translateX(calc(-8% * var(--p, 0)))',
+    },
+    {
+      items: [...rowB, ...rowB, ...rowB],
+      transform: 'translateX(calc(-8% * var(--p, 0) - 8%))',
+    },
+  ]
 
   return (
-    <div style={style} className={className}>
-      {children}
+    <div className='space-y-2'>
+      {rows.map((row, rowIndex) => (
+        <div
+          key={rowIndex}
+          style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
+          className='overflow-hidden'
+        >
+          <div
+            style={{ transform: row.transform }}
+            className='border-border/60 flex items-baseline gap-10 border-b py-3'
+          >
+            {row.items.map((name, position) => (
+              <span
+                key={`${name}-${position}`}
+                className='text-3xl font-semibold tracking-[-0.035em] whitespace-nowrap md:text-5xl'
+              >
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * 03 — a spotlight: the eight capabilities share one fixed stage and hand over
+ * to each other, one per slice of progress, instead of appearing as a list.
+ */
+function CapabilitySpotlight() {
+  const { t } = useTranslation()
+
+  return (
+    <div className='relative h-[240px] overflow-hidden'>
+      {CAPABILITIES.map((title, position) => {
+        const style = {
+          '--i': String(position),
+          '--n': String(CAPABILITIES.length),
+          '--x': 'calc(var(--p, 0) * var(--n) - var(--i))',
+          opacity:
+            'clamp(0, min(calc(var(--x) * 9), calc((1 - var(--x)) * 9)), 1)',
+          transform:
+            'translateY(calc(26px * (1 - clamp(0, calc(var(--x) * 9), 1))))',
+        } as CSSProperties
+
+        return (
+          <div key={title} style={style} className='absolute inset-0 flex flex-col justify-center'>
+            <span className='text-primary/70 font-mono text-[11px] tracking-[0.2em] tabular-nums'>
+              {String(position + 1).padStart(2, '0')} /
+              {String(CAPABILITIES.length).padStart(2, '0')}
+            </span>
+            <span className='mt-3 text-[clamp(2rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]'>
+              {t(title)}
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 04 — a wide track pans left as the reader scrolls, the rule traces it. */
+function StepsPan() {
+  const { t } = useTranslation()
+
+  return (
+    <div>
+      <div className='bg-border/60 relative h-px overflow-hidden'>
+        <div
+          aria-hidden
+          style={{ transform: 'scaleX(clamp(0, calc(var(--p, 0) * 1.25), 1))' }}
+          className='bg-primary absolute inset-0 origin-left'
+        />
+      </div>
+      <div
+        style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
+        className='overflow-hidden pt-8'
+      >
+        <div
+          style={{ transform: 'translateX(calc(-36% * var(--p, 0)))' }}
+          className='flex gap-8'
+        >
+          {STEPS.map((step, position) => (
+            <div key={step} className='w-[min(70vw,26rem)] shrink-0'>
+              <span className='text-muted-foreground font-mono text-[10px] tracking-[0.2em] tabular-nums'>
+                {String(position + 1).padStart(2, '0')}
+              </span>
+              <span className='mt-3 block text-[clamp(1.75rem,4vw,3rem)] leading-[1.05] font-semibold tracking-[-0.03em]'>
+                {t(step)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
@@ -149,74 +236,17 @@ export function Chapters() {
     <div ref={trackRef} className='relative'>
       <ChapterRail trackRef={trackRef} />
 
-      <Chapter index='02' label={t('Endpoint')}>
-        <ul className='space-y-1'>
-          {PROTOCOLS.map((name, position) => (
-            <Reveal
-              key={name}
-              order={position}
-              total={PROTOCOLS.length}
-              className='border-border/60 border-b py-2'
-            >
-              <div className='flex items-baseline justify-between gap-6'>
-                <span className='text-2xl font-semibold tracking-[-0.03em] md:text-4xl'>
-                  {name}
-                </span>
-                <span className='text-muted-foreground font-mono text-[10px] tracking-[0.18em] uppercase'>
-                  {String(position + 1).padStart(2, '0')}
-                </span>
-              </div>
-            </Reveal>
-          ))}
-        </ul>
-      </Chapter>
+      <Scene index='02' label={t('Endpoint')}>
+        <ProtocolDrift />
+      </Scene>
 
-      <Chapter index='03' label={t('Core Features')}>
-        <ul className='grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2'>
-          {CAPABILITIES.map((title, position) => (
-            <Reveal
-              key={title}
-              order={position}
-              total={CAPABILITIES.length}
-              className='flex items-baseline gap-3'
-            >
-              <span className='text-primary/70 font-mono text-[10px] tabular-nums'>
-                {String(position + 1).padStart(2, '0')}
-              </span>
-              <span className='text-lg tracking-[-0.01em]'>{t(title)}</span>
-            </Reveal>
-          ))}
-        </ul>
-      </Chapter>
+      <Scene index='03' label={t('Core Features')}>
+        <CapabilitySpotlight />
+      </Scene>
 
-      <Chapter index='04' label={t('How It Works')}>
-        <div className='relative'>
-          <div
-            aria-hidden
-            style={{
-              transform: 'scaleX(clamp(0, calc((var(--p, 0) - 0.1) / 0.55), 1))',
-            }}
-            className='bg-primary/50 absolute top-0 left-0 h-px w-full origin-left'
-          />
-          <ol className='grid grid-cols-1 pt-6 md:grid-cols-3'>
-            {STEPS.map((step, position) => (
-              <Reveal
-                key={step}
-                order={position}
-                total={STEPS.length}
-                className='py-4 md:px-6 md:first:pl-0'
-              >
-                <span className='text-muted-foreground font-mono text-[10px] tracking-[0.18em] tabular-nums'>
-                  {String(position + 1).padStart(2, '0')}
-                </span>
-                <span className='mt-2 block text-2xl font-medium tracking-[-0.02em] md:text-3xl'>
-                  {t(step)}
-                </span>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </Chapter>
+      <Scene index='04' label={t('How It Works')}>
+        <StepsPan />
+      </Scene>
     </div>
   )
 }
