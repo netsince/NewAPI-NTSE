@@ -20,6 +20,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Skeleton } from '@/components/ui/skeleton'
+import { AuthWarp } from '@/features/auth/components/auth-warp'
 import { useSystemConfig } from '@/hooks/use-system-config'
 
 type AuthLayoutProps = {
@@ -28,6 +29,19 @@ type AuthLayoutProps = {
 
 const GRID_LINES =
   'linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)'
+
+// Real gateway endpoints, streamed slowly as decoration. Deliberately no
+// latency or model names: this is motion, not a metrics claim.
+const ENDPOINT_STREAM = [
+  '/v1/chat/completions',
+  '/v1/responses',
+  '/v1/messages',
+  '/v1/images/generations',
+  '/v1/images/edits',
+  '/v1/embeddings',
+  '/v1/audio/speech',
+  '/v1/rerank',
+] as const
 
 const PROTOCOLS = [
   'OpenAI',
@@ -89,6 +103,29 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           className='pointer-events-none absolute inset-0'
         />
 
+        {/* Scan line: a full-height wrapper so the translate is relative to
+            the panel, not to the 1px line itself. */}
+        <AuthWarp className='text-foreground/90 pointer-events-none absolute inset-0 h-full w-full opacity-90' />
+
+        {/* Calm zone behind the copy: the warp keeps its full brightness in the
+            upper area, while the headline sits on a soft scrim. */}
+        <div
+          aria-hidden
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 58% at 22% 64%, var(--background) 0%, transparent 68%)',
+            opacity: 0.88,
+          }}
+          className='pointer-events-none absolute inset-0'
+        />
+
+        <div
+          aria-hidden
+          className='auth-scan pointer-events-none absolute inset-0'
+        >
+          <div className='via-primary/50 h-px w-full bg-gradient-to-r from-transparent to-transparent' />
+        </div>
+
         <Link
           to='/'
           className='relative flex items-center gap-2.5 transition-opacity hover:opacity-80'
@@ -109,7 +146,35 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             <span className='text-muted-foreground'>
               {t('Vast Range of AI Models')}
             </span>
+            <span
+              aria-hidden
+              className='auth-caret bg-primary ml-1.5 inline-block h-[0.78em] w-[0.42ch] align-baseline'
+            />
           </p>
+
+          {/* Endpoint stream */}
+          <div
+            aria-hidden
+            style={{
+              maskImage:
+                'linear-gradient(to bottom, transparent, black 22%, black 78%, transparent)',
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent, black 22%, black 78%, transparent)',
+            }}
+            className='mt-10 h-24 overflow-hidden'
+          >
+            <div className='auth-stream'>
+              {[...ENDPOINT_STREAM, ...ENDPOINT_STREAM].map((path, index) => (
+                <div
+                  key={`${path}-${index}`}
+                  className='flex items-center gap-2.5 py-1.5 font-mono text-[11px] tracking-[0.04em]'
+                >
+                  <span className='bg-primary/60 size-1 shrink-0' />
+                  <span className='text-muted-foreground'>{path}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className='border-border relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t pt-4 font-mono text-[10px] tracking-[0.16em] uppercase'>
