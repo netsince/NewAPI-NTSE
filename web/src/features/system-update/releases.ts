@@ -18,6 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { z } from 'zod'
 
+/**
+ * The repository this build checks for updates against. Single source of
+ * truth: the release API URL and the "view release" link both derive from it,
+ * so pointing the fork at a different remote is a one-line change.
+ */
+export const RELEASE_REPOSITORY = 'netsince/NewAPI-NTSE'
+
 export const systemReleaseSchema = z.object({
   tag_name: z.string().trim().min(1),
   name: z.string().nullable().optional(),
@@ -41,6 +48,10 @@ const releaseStages: Record<string, number> = {
   rc: 2,
   stable: 3,
   patch: 4,
+  // Fork-specific channel: `v1.0.0-ntse.1`, `-ntse.2`, ... Only ever compared
+  // against other tags of this repository, so the exact rank is arbitrary as
+  // long as it is consistent.
+  ntse: 5,
 }
 
 /** Project tags include post-release patches and historical numeric revisions. */
@@ -50,7 +61,7 @@ export function parseSystemVersion(
   const match = value
     ?.trim()
     .match(
-      /^v?(\d+(?:\.\d+){2,})(?:-(alpha|beta|rc|patch)(?:\.(\d+))?(?:-i18nfix\.(\d+))?)?(?:\+[\da-zA-Z.-]+)?$/
+      /^v?(\d+(?:\.\d+){2,})(?:-(alpha|beta|rc|patch|ntse)(?:\.(\d+))?(?:-i18nfix\.(\d+))?)?(?:\+[\da-zA-Z.-]+)?$/
     )
   if (!match || (match[4] && match[2] !== 'rc')) return null
 
@@ -111,5 +122,5 @@ export function selectLatestRelease(payload: unknown): SystemRelease | null {
 }
 
 export function getSystemReleaseUrl(release: SystemRelease): string {
-  return `https://github.com/QuantumNous/new-api/releases/tag/${encodeURIComponent(release.tag_name)}`
+  return `https://github.com/${RELEASE_REPOSITORY}/releases/tag/${encodeURIComponent(release.tag_name)}`
 }

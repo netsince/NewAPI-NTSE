@@ -42,6 +42,12 @@ describe('system release ordering', () => {
     ['', 'v1.0.0', null],
     ['v1.0.0-custom.1', 'v1.0.0', null],
     ['v1.0.0-rc.36-2-gabcdef', 'v1.0.0', null],
+    // Fork channel: `-ntse.N` tags must parse and order by their number.
+    ['v1.0.0-ntse.1', 'v1.0.0-ntse.2', -1],
+    ['v1.0.0-ntse.9', 'v1.0.0-ntse.10', -1],
+    ['v1.0.0-ntse.2', 'v1.0.0-ntse.1', 1],
+    ['v1.0.0-ntse.1', 'v1.0.0-ntse.1', 0],
+    ['v1.0.0-ntse.1', 'v1.0.1-ntse.1', -1],
   ])('compares %s against %s as %s', (current, latest, expected) => {
     expect(compareSystemVersions(current, latest)).toBe(expected)
   })
@@ -55,6 +61,16 @@ describe('system release ordering', () => {
       { tag_name: 'nightly', draft: false, prerelease: true },
     ]
     expect(selectLatestRelease(releases)?.tag_name).toBe('v1.0.0-rc.36')
+  })
+
+  test('picks the newest fork tag from a mix of fork and upstream tags', () => {
+    const releases = [
+      { tag_name: 'v1.0.0-ntse.1', draft: false, prerelease: false },
+      { tag_name: 'v1.0.0-ntse.2', draft: false, prerelease: false },
+      { tag_name: 'v1.0.0-rc.52', draft: false, prerelease: true },
+      { tag_name: 'v1.0.0-ntse.3', draft: true, prerelease: false },
+    ]
+    expect(selectLatestRelease(releases)?.tag_name).toBe('v1.0.0-ntse.2')
   })
 
   test('returns no release for an empty list or a list containing only drafts', () => {
