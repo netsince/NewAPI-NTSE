@@ -54,4 +54,4 @@
 
 - 本次改动只涉及构建流程、文档与前端资源加载方式；网关功能、接口协议、计费逻辑、数据库结构均未改动。
 - 从上游同步代码时，`web/src/i18n/config.ts`、`web/src/i18n/languages.ts`、`web/AGENTS.md` 的语言相关部分会冲突，需保留本分支的动态加载实现。
-- 本版本为分支首个发布版本，推送标签 `v1.0.0-ntse.1` 后由 `release.yml` 构建 Linux / macOS / Windows 三个平台的二进制。
+- 本版本为分支首个发布版本，由 `release.yml` 构建 Linux / macOS / Windows 三个平台的二进制。注意：本仓库的 `push` 事件不会触发 Actions（fork 的触发限制），打标签后需显式对标签触发：`gh workflow run release.yml -R netsince/NewAPI-NTSE --ref <tag>`。
