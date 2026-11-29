@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.2] - 2026-11-29
+
+### 变更
+
+- 检查更新改为指向本分支的 Releases：新增 `RELEASE_REPOSITORY` 常量（`netsince/NewAPI-NTSE`），Release 列表接口与「查看发布页」链接都从它派生。
+- `parseSystemVersion` 增加 `ntse` 通道。此前只识别 `alpha` / `beta` / `rc` / `patch`，`v1.0.0-ntse.N` 会被判为无效标签，`selectLatestRelease` 会跳过本仓库全部 release，检查更新会静默停在「已是最新」。
+
+### 说明
+
+- 本版本仅前端改动，后端、接口协议、计费逻辑、数据库结构均未改动。
+
 ## [v1.0.0-ntse.1] - 2026-11-29
 
 分支起点：上游 `v1.0.0-rc.52`（commit `04dfcbb71`）。
