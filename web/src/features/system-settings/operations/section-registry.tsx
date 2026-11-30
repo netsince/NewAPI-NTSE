@@ -38,6 +38,8 @@ const OPERATIONS_SECTIONS = [
           SelfUseModeEnabled: settings.SelfUseModeEnabled,
           ResponseModelWarningEnabled:
             settings.ResponseModelWarningEnabled !== false,
+          ModelMappingVisibleEnabled:
+            settings.ModelMappingVisibleEnabled !== false,
         }}
       />
     ),

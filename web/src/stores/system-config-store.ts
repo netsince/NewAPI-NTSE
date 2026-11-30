@@ -50,6 +50,11 @@ export interface SystemConfig {
    * readers treat "not yet known" as enabled.
    */
   responseModelWarningEnabled?: boolean
+  /**
+   * Admin switch: reveal the upstream model a request was mapped to in usage
+   * logs. Optional for the same reason as the warning flag above.
+   */
+  modelMappingVisibleEnabled?: boolean
   currency: CurrencyConfig
 }
 
@@ -82,6 +87,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
         systemName: DEFAULT_SYSTEM_NAME,
         logo: DEFAULT_LOGO,
         responseModelWarningEnabled: true,
+        modelMappingVisibleEnabled: true,
         currency: { ...DEFAULT_CURRENCY_CONFIG },
       },
       loading: true,

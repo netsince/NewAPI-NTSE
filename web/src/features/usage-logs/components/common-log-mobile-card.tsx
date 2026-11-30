@@ -38,7 +38,10 @@ import {
   isDisplayableLogType,
   isTimingLogType,
 } from '../lib/utils'
-import { useResponseModelWarningEnabled } from '../lib/use-response-model-warning'
+import {
+  useModelMappingVisible,
+  useResponseModelWarningEnabled,
+} from '../lib/use-response-model-warning'
 
 import { ModelBadge, ResponseModelDetails } from './model-badge'
 import { StreamTpsCell, TimingMetricsCell } from './timing-metrics-cell'
@@ -66,6 +69,7 @@ export function CommonLogMobileCard<TData>(props: {
 }) {
   const { t } = useTranslation()
   const responseModelWarningEnabled = useResponseModelWarningEnabled()
+  const modelMappingVisible = useModelMappingVisible()
   const context = useUsageLogsContext()
   const [selectedField, setSelectedField] = useState<FieldName | null>(null)
   const log = props.log
@@ -360,6 +364,7 @@ export function CommonLogMobileCard<TData>(props: {
                 <ResponseModelDetails observation={model.responseModel} />
               )}
             {selectedField === 'model' &&
+              modelMappingVisible &&
               !model.responseModel &&
               model.actualModel && (
                 <div className='space-y-2'>

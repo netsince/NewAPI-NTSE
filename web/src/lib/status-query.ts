@@ -101,6 +101,8 @@ export function mapStatusDataToConfig(
       | undefined,
     responseModelWarningEnabled:
       (data.response_model_warning_enabled as boolean | undefined) ?? true,
+    modelMappingVisibleEnabled:
+      (data.model_mapping_visible_enabled as boolean | undefined) ?? true,
     currency,
   }
 }

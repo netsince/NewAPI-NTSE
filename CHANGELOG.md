@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.4] - 2026-11-30
+
+### 新增
+
+- 新增管理员开关 `ModelMappingVisibleEnabled`（运营设置 → 系统行为 →「模型映射可见性」），控制用量日志是否暴露请求被映射到哪个上游模型。默认开启。
+- `/api/status` 增加 `model_mapping_visible_enabled` 字段。
+
+### 说明
+
+- 关闭后三处一起收起：日志列表里模型名的点击弹层、「实际模型」行、日志详情与手机端的「模型映射」区块；日志不再可点开查上游模型名。
+- 只影响展示。路由、`is_model_mapped` / `upstream_model_name` 的记录照旧，管理员仍可从管理侧审计映射关系。
+- 与 `ResponseModelWarningEnabled` 相互独立：前者管「实际模型/映射」，后者管「响应模型不一致提示」。
+
 ## [v1.0.0-ntse.3] - 2026-11-30
 
 ### 新增

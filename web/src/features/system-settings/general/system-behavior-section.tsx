@@ -45,6 +45,7 @@ const behaviorSchema = z.object({
   DemoSiteEnabled: z.boolean(),
   SelfUseModeEnabled: z.boolean(),
   ResponseModelWarningEnabled: z.boolean(),
+  ModelMappingVisibleEnabled: z.boolean(),
 })
 
 type BehaviorFormValues = z.infer<typeof behaviorSchema>
@@ -157,6 +158,29 @@ export function SystemBehaviorSection({
                   <FormDescription>
                     {t(
                       'Warn in usage logs when the upstream reports a different model than requested'
+                    )}
+                  </FormDescription>
+                </SettingsSwitchContent>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </SettingsSwitchItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='ModelMappingVisibleEnabled'
+            render={({ field }) => (
+              <SettingsSwitchItem>
+                <SettingsSwitchContent>
+                  <FormLabel>{t('Model Mapping Visibility')}</FormLabel>
+                  <FormDescription>
+                    {t(
+                      'Let users open a log model name to see the upstream model it was mapped to'
                     )}
                   </FormDescription>
                 </SettingsSwitchContent>

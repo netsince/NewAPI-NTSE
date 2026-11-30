@@ -97,7 +97,10 @@ import {
   isTimingLogType,
 } from '../../lib/utils'
 import { USAGE_BILLING_PATH, type LogOtherData } from '../../types'
-import { useResponseModelWarningEnabled } from '../../lib/use-response-model-warning'
+import {
+  useModelMappingVisible,
+  useResponseModelWarningEnabled,
+} from '../../lib/use-response-model-warning'
 import { ResponseModelDetails } from '../model-badge'
 import { PluginAuthorLink } from '../plugin-author-link'
 import {
@@ -560,6 +563,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
   )
   const hasAudioTokens = other?.ws || other?.audio
   const responseModelWarningEnabled = useResponseModelWarningEnabled()
+  const modelMappingVisible = useModelMappingVisible()
   const showTiming = isTimingLogType(props.log.type)
   const showAdminIp =
     !!props.log.ip && (showTiming || (props.isAdmin && isTopup))
@@ -1212,7 +1216,8 @@ export function DetailsDialog(props: DetailsDialogProps) {
           </DetailSection>
         )}
         {/* Model mapping for logs without response observations */}
-        {!other?.response_model &&
+        {modelMappingVisible &&
+          !other?.response_model &&
           other?.is_model_mapped &&
           other?.upstream_model_name && (
             <DetailSection label={t('Model Mapping')}>

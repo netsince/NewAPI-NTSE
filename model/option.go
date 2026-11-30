@@ -54,6 +54,7 @@ func InitOptionMap() {
 	common.OptionMap["DisplayInCurrencyEnabled"] = strconv.FormatBool(common.DisplayInCurrencyEnabled)
 	common.OptionMap["DisplayTokenStatEnabled"] = strconv.FormatBool(common.DisplayTokenStatEnabled)
 	common.OptionMap["ResponseModelWarningEnabled"] = strconv.FormatBool(common.ResponseModelWarningEnabled)
+	common.OptionMap["ModelMappingVisibleEnabled"] = strconv.FormatBool(common.ModelMappingVisibleEnabled)
 	common.OptionMap["DrawingEnabled"] = strconv.FormatBool(common.DrawingEnabled)
 	common.OptionMap["TaskEnabled"] = strconv.FormatBool(common.TaskEnabled)
 	common.OptionMap["TaskPluginEnabled"] = strconv.FormatBool(constant.TaskPluginEnabled)
@@ -448,6 +449,8 @@ func updateOptionMap(key string, value string) (err error) {
 			common.AutomaticEnableChannelEnabled = boolValue
 		case "ResponseModelWarningEnabled":
 			common.ResponseModelWarningEnabled = boolValue
+		case "ModelMappingVisibleEnabled":
+			common.ModelMappingVisibleEnabled = boolValue
 		case "QuotaRemindEnabled":
 			common.QuotaRemindEnabled = boolValue
 		case "LogConsumeEnabled":

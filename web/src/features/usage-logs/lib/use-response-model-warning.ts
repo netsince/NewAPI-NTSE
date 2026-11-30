@@ -33,3 +33,18 @@ export function useResponseModelWarningEnabled(): boolean {
     false
   )
 }
+
+/**
+ * Admin switch for revealing the upstream model behind a mapped request.
+ *
+ * Off means the usage log never names the upstream model: no mapping popover,
+ * no "Actual Model" row, no "Model Mapping" section. Routing and the stored
+ * audit fields are untouched, and unknown counts as on for the same reason as
+ * the warning switch.
+ */
+export function useModelMappingVisible(): boolean {
+  return (
+    useSystemConfigStore((state) => state.config.modelMappingVisibleEnabled) !==
+    false
+  )
+}

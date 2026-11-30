@@ -32,7 +32,10 @@ import { resolveModelProvider } from '@/lib/model-provider'
 import { cn } from '@/lib/utils'
 
 import { isResponseModelMismatch } from '../lib/response-model'
-import { useResponseModelWarningEnabled } from '../lib/use-response-model-warning'
+import {
+  useModelMappingVisible,
+  useResponseModelWarningEnabled,
+} from '../lib/use-response-model-warning'
 import type { LogOtherData } from '../types'
 import { DetailRow } from './dialogs/log-detail-layout'
 
@@ -94,6 +97,8 @@ function ModelBadgeContent(props: ModelBadgeProps & { copyable: boolean }) {
 export function ModelBadge(props: ModelBadgeProps) {
   const { t } = useTranslation()
   const warningEnabled = useResponseModelWarningEnabled()
+  const mappingVisible = useModelMappingVisible()
+  const actualModel = mappingVisible ? props.actualModel : undefined
   const mismatch =
     warningEnabled && isResponseModelMismatch(props.responseModel)
   const responseModelLabel =
@@ -104,7 +109,7 @@ export function ModelBadge(props: ModelBadgeProps) {
       : ''
   const modelLabel = `${t('Model')}: ${props.modelName}${responseModelLabel ? `, ${responseModelLabel}` : ''}`
   const hasDetails =
-    !!props.actualModel ||
+    !!actualModel ||
     !!(
       props.responseModel &&
       (mismatch ||
@@ -143,7 +148,7 @@ export function ModelBadge(props: ModelBadgeProps) {
           copyable={false}
         />
       )}
-      {!mismatch && props.actualModel && (
+      {!mismatch && actualModel && (
         <Route
           className='text-muted-foreground size-3 shrink-0'
           aria-hidden='true'
@@ -197,7 +202,7 @@ export function ModelBadge(props: ModelBadgeProps) {
                 {t('Actual Model:')}
               </span>
               <span className='truncate font-mono text-xs font-medium'>
-                {props.actualModel}
+                {actualModel}
               </span>
             </div>
           </div>

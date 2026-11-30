@@ -30,6 +30,12 @@ var DisplayTokenStatEnabled = true
 // it off hides the warning without changing routing, pricing, or detection.
 var ResponseModelWarningEnabled = true
 
+// ModelMappingVisibleEnabled controls whether usage logs reveal which upstream
+// model a request was mapped to. It only gates the display: the mapping itself
+// keeps working, and logs keep recording is_model_mapped/upstream_model_name so
+// an administrator can still audit routing after the switch is turned off.
+var ModelMappingVisibleEnabled = true
+
 var DrawingEnabled = true
 var TaskEnabled = true
 var DataExportEnabled = true

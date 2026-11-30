@@ -365,6 +365,7 @@ export type OperationsSettings = {
   DemoSiteEnabled: boolean
   SelfUseModeEnabled: boolean
   ResponseModelWarningEnabled: boolean
+  ModelMappingVisibleEnabled: boolean
   QuotaRemindEnabled: boolean
   QuotaRemindThreshold: string
   EmailProvider: 'smtp' | 'resend'
