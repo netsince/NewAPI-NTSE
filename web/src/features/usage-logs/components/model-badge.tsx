@@ -32,6 +32,7 @@ import { resolveModelProvider } from '@/lib/model-provider'
 import { cn } from '@/lib/utils'
 
 import { isResponseModelMismatch } from '../lib/response-model'
+import { useResponseModelWarningEnabled } from '../lib/use-response-model-warning'
 import type { LogOtherData } from '../types'
 import { DetailRow } from './dialogs/log-detail-layout'
 
@@ -92,7 +93,9 @@ function ModelBadgeContent(props: ModelBadgeProps & { copyable: boolean }) {
 
 export function ModelBadge(props: ModelBadgeProps) {
   const { t } = useTranslation()
-  const mismatch = isResponseModelMismatch(props.responseModel)
+  const warningEnabled = useResponseModelWarningEnabled()
+  const mismatch =
+    warningEnabled && isResponseModelMismatch(props.responseModel)
   const responseModelLabel =
     mismatch && props.responseModel
       ? t('Response model: {{model}}', {
@@ -208,7 +211,9 @@ export function ResponseModelDetails(props: {
   observation: NonNullable<LogOtherData['response_model']>
 }) {
   const { t } = useTranslation()
-  const mismatch = isResponseModelMismatch(props.observation)
+  const warningEnabled = useResponseModelWarningEnabled()
+  const mismatch =
+    warningEnabled && isResponseModelMismatch(props.observation)
 
   return (
     <div className='min-w-0 space-y-2'>

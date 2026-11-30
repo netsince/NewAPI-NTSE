@@ -6,6 +6,19 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.3] - 2026-11-30
+
+### 新增
+
+- 新增管理员开关 `ResponseModelWarningEnabled`（运营设置 → 系统行为 →「响应模型提示」），控制用量日志是否显示「响应模型不一致」提示。默认开启。
+- `/api/status` 增加 `response_model_warning_enabled` 字段，供前端决定是否渲染该提示。
+
+### 说明
+
+- 开关只影响展示，不改动中继观测与判定：`ObserveResponseModel` 的诊断数值照常记录，关掉后只是不写进日志、前端不渲染。
+- 关闭时后端不再写入 `response_model` 字段（新日志），前端同时按开关隐藏历史日志里的该提示；两层都在，只关一层不会漏。
+- 字段缺省（旧版 localStorage 快照、`/api/status` 未返回）一律按开启处理，避免空值吞掉真实告警。
+
 ## [v1.0.0-ntse.2] - 2026-11-29
 
 ### 变更

@@ -44,6 +44,12 @@ export interface SystemConfig {
   footerHtml?: string
   demoSiteEnabled?: boolean
   displayTokenStatEnabled?: boolean
+  /**
+   * Admin switch: show the upstream response-model mismatch warning in usage logs.
+   * Optional because a persisted snapshot from an older release predates it;
+   * readers treat "not yet known" as enabled.
+   */
+  responseModelWarningEnabled?: boolean
   currency: CurrencyConfig
 }
 
@@ -75,6 +81,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
       config: {
         systemName: DEFAULT_SYSTEM_NAME,
         logo: DEFAULT_LOGO,
+        responseModelWarningEnabled: true,
         currency: { ...DEFAULT_CURRENCY_CONFIG },
       },
       loading: true,

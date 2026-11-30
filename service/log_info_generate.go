@@ -138,6 +138,9 @@ func GenerateTextOtherInfo(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, m
 }
 
 func AppendResponseModelLogInfo(relayInfo *relaycommon.RelayInfo, other *model.LogOther) {
+	if !common.ResponseModelWarningEnabled {
+		return
+	}
 	if relayInfo == nil || relayInfo.ResponseModel == nil || other == nil {
 		return
 	}

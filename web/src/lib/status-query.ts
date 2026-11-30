@@ -99,6 +99,8 @@ export function mapStatusDataToConfig(
     displayTokenStatEnabled: data.display_token_stat_enabled as
       | boolean
       | undefined,
+    responseModelWarningEnabled:
+      (data.response_model_warning_enabled as boolean | undefined) ?? true,
     currency,
   }
 }
