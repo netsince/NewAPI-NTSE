@@ -72,6 +72,8 @@ interface RechargeFormCardProps {
   loading?: boolean
   priceRatio?: number
   usdExchangeRate?: number
+  /** Symbol for real-money top-up prices; independent of the display currency */
+  paymentCurrencySymbol?: string
   onOpenBilling?: () => void
   creemProducts?: CreemProduct[]
   enableCreemTopup?: boolean
@@ -102,6 +104,7 @@ export function RechargeFormCard({
   loading,
   priceRatio = 1,
   usdExchangeRate = 1,
+  paymentCurrencySymbol = '¥',
   onOpenBilling,
   creemProducts,
   enableCreemTopup,
@@ -271,8 +274,14 @@ export function RechargeFormCard({
                                 t={t}
                                 i18nKey='Pay {{amount}} <savings>• Save {{saved}}</savings>'
                                 values={{
-                                  amount: formatCurrency(actualPrice),
-                                  saved: formatCurrency(savedAmount),
+                                  amount: formatCurrency(
+                                    actualPrice,
+                                    paymentCurrencySymbol
+                                  ),
+                                  saved: formatCurrency(
+                                    savedAmount,
+                                    paymentCurrencySymbol
+                                  ),
                                 }}
                                 components={{
                                   savings: <span className='text-green-600' />,
@@ -280,7 +289,10 @@ export function RechargeFormCard({
                               />
                             ) : (
                               t('Pay {{amount}}', {
-                                amount: formatCurrency(actualPrice),
+                                amount: formatCurrency(
+                                  actualPrice,
+                                  paymentCurrencySymbol
+                                ),
                               })
                             )}
                           </div>
@@ -316,7 +328,7 @@ export function RechargeFormCard({
                       <Skeleton className='h-5 w-16' />
                     ) : (
                       <span className='text-sm font-semibold'>
-                        {formatCurrency(paymentAmount)}
+                        {formatCurrency(paymentAmount, paymentCurrencySymbol)}
                       </span>
                     )}
                   </div>

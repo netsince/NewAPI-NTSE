@@ -64,6 +64,7 @@ const createPricingSchema = (t: (key: string) => string) =>
         .min(0.0001, t('Exchange rate must be greater than 0')),
       DisplayInCurrencyEnabled: z.boolean(),
       DisplayTokenStatEnabled: z.boolean(),
+      'payment_setting.currency_symbol': z.string().max(8),
       general_setting: z.object({
         quota_display_type: z.enum(['USD', 'CNY', 'TOKENS', 'CUSTOM']),
         custom_currency_symbol: z.string().max(8).optional(),
@@ -366,6 +367,33 @@ export function PricingSection({ defaultValues }: PricingSectionProps) {
                     />
                   </FormControl>
                 </SettingsSwitchItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='payment_setting.currency_symbol'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Top-up Currency Symbol')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='text'
+                      value={field.value ?? ''}
+                      onChange={field.onChange}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                      maxLength={8}
+                      placeholder='¥'
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {t(
+                      'Top-ups are billed in real money, so they keep their own symbol instead of the display currency'
+                    )}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
               )}
             />
           </SettingsForm>

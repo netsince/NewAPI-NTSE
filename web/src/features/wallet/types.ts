@@ -132,6 +132,11 @@ export interface TopupInfo {
   stripe_min_topup: number
   /** Preset amount options */
   amount_options: number[]
+  /**
+   * Currency symbol for top-up prices. They are billed in real local currency,
+   * so they must not follow the quota display currency.
+   */
+  currency_symbol?: string
   /** Discount rates by amount */
   discount: Record<number, number>
   /** Optional topup link for purchasing codes */
