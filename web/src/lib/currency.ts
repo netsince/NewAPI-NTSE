@@ -523,6 +523,46 @@ export function formatQuotaWithCurrency(
   const amountUSD = quota / config.quotaPerUnit
   return formatCurrencyFromUSD(amountUSD, options)
 }
+/**
+ * Format a USD price as the price the recharge view should show.
+ *
+ * `priceRate` is "how much money per 1 USD of credit", expressed in the quota
+ * display currency. That assumption breaks once an admin pins top-ups to their
+ * own currency symbol (`payment_setting.currency_symbol`), because then the
+ * price is real money and the display currency's exchange rate must not touch
+ * it. With no symbol configured the previous formula is kept unchanged.
+ */
+export function formatRechargeCurrencyFromUSD(
+  priceUSD: number,
+  priceRate: number,
+  usdExchangeRate = 1,
+  options?: CurrencyFormatOptions
+): string {
+  if (!Number.isFinite(priceUSD)) return '-'
+  const { meta } = getCurrencyDisplay()
+  const rate = Number.isFinite(priceRate) ? priceRate : 1
+  const paymentSymbol =
+    useSystemConfigStore.getState().config?.paymentCurrencySymbol?.trim()
+
+  const symbol = paymentSymbol || (meta.kind === 'tokens' ? '' : meta.symbol)
+  const amount = paymentSymbol
+    ? priceUSD * rate
+    : (priceUSD * rate * displayRateOf(meta)) /
+      (usdExchangeRate || 1)
+
+  const merged = mergeOptions(options)
+  return `${symbol}${formatNumberWithSuffix(
+    amount,
+    merged.digitsLarge,
+    merged.digitsSmall,
+    merged.abbreviate
+  )}`
+}
+
+function displayRateOf(meta: DisplayMeta): number {
+  if (meta.kind === 'tokens') return 1
+  return meta.exchangeRate || 1
+}
 
 /**
  * Get the current currency label for UI display.

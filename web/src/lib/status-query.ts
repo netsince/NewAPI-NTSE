@@ -103,6 +103,8 @@ export function mapStatusDataToConfig(
       (data.response_model_warning_enabled as boolean | undefined) ?? true,
     modelMappingVisibleEnabled:
       (data.model_mapping_visible_enabled as boolean | undefined) ?? true,
+    paymentCurrencySymbol:
+      (data.payment_currency_symbol as string | undefined)?.trim() || '',
     currency,
   }
 }

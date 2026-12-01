@@ -16,7 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { formatBillingCurrencyFromUSD } from '@/lib/currency'
+import {
+  formatBillingCurrencyFromUSD,
+  formatRechargeCurrencyFromUSD,
+} from '@/lib/currency'
 
 import { TOKEN_UNIT_DIVISORS } from '../constants'
 import type {
@@ -195,16 +198,6 @@ export function getDynamicDisplayGroupRatio(
   return getDisplayGroupRatio(model, selectedGroup)
 }
 
-function applyRechargeRate(
-  price: number,
-  showWithRecharge: boolean,
-  priceRate: number,
-  usdExchangeRate: number
-): number {
-  if (!showWithRecharge) return price
-  return (price * priceRate) / usdExchangeRate
-}
-
 export function formatDynamicUnitPrice(
   valuePerMillionTokens: number,
   options: DynamicPriceOptions
@@ -215,12 +208,20 @@ export function formatDynamicUnitPrice(
   const priceUSD =
     (valuePerMillionTokens * groupRatio) /
     TOKEN_UNIT_DIVISORS[options.tokenUnit]
-  const displayPrice = applyRechargeRate(
-    priceUSD,
-    options.showRechargePrice ?? false,
-    priceRate,
-    usdExchangeRate
-  )
+  if (options.showRechargePrice) {
+    return formatRechargeCurrencyFromUSD(
+      priceUSD,
+      priceRate,
+      usdExchangeRate,
+      {
+        showSymbol: options.showCurrencySymbol ?? true,
+        digitsLarge: 4,
+        digitsSmall: 6,
+        abbreviate: false,
+      }
+    )
+  }
+  const displayPrice = priceUSD
 
   return formatBillingCurrencyFromUSD(displayPrice, {
     showSymbol: options.showCurrencySymbol ?? true,
@@ -238,12 +239,20 @@ export function formatTaskUsageUnitPrice(
   const priceRate = options.priceRate ?? 1
   const usdExchangeRate = options.usdExchangeRate ?? 1
   const priceUSD = valuePerUnit * groupRatio
-  const displayPrice = applyRechargeRate(
-    priceUSD,
-    options.showRechargePrice ?? false,
-    priceRate,
-    usdExchangeRate
-  )
+  if (options.showRechargePrice) {
+    return formatRechargeCurrencyFromUSD(
+      priceUSD,
+      priceRate,
+      usdExchangeRate,
+      {
+        showSymbol: options.showCurrencySymbol ?? true,
+        digitsLarge: 4,
+        digitsSmall: 6,
+        abbreviate: false,
+      }
+    )
+  }
+  const displayPrice = priceUSD
 
   return formatBillingCurrencyFromUSD(displayPrice, {
     showSymbol: options.showCurrencySymbol ?? true,

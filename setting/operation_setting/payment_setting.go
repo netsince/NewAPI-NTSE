@@ -44,7 +44,9 @@ const (
 var paymentSetting = PaymentSetting{
 	AmountOptions:  []int{10, 20, 50, 100, 200, 500},
 	AmountDiscount: map[int]float64{},
-	CurrencySymbol: "¥",
+	// Empty keeps the previous behaviour: top-up prices follow the quota display
+	// currency's symbol. Set it to pin them to the currency the gateway bills in.
+	CurrencySymbol: "",
 	// 没有保存过签名方式的站点按 MD5 运行，升级后行为不变。
 	EpaySignType: EpaySignTypeMD5,
 }

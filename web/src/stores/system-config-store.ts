@@ -55,6 +55,8 @@ export interface SystemConfig {
    * logs. Optional for the same reason as the warning flag above.
    */
   modelMappingVisibleEnabled?: boolean
+  /** Symbol for real-money prices (top-ups and the recharge price view) */
+  paymentCurrencySymbol?: string
   currency: CurrencyConfig
 }
 
@@ -88,6 +90,7 @@ export const useSystemConfigStore = create<SystemConfigState>()(
         logo: DEFAULT_LOGO,
         responseModelWarningEnabled: true,
         modelMappingVisibleEnabled: true,
+        paymentCurrencySymbol: '',
         currency: { ...DEFAULT_CURRENCY_CONFIG },
       },
       loading: true,

@@ -89,6 +89,7 @@ func GetStatus(c *gin.Context) {
 		"demo_site_enabled":             operation_setting.DemoSiteEnabled,
 		"response_model_warning_enabled": common.ResponseModelWarningEnabled,
 		"model_mapping_visible_enabled":  common.ModelMappingVisibleEnabled,
+		"payment_currency_symbol":         operation_setting.GetPaymentSetting().CurrencySymbol,
 		"self_use_mode_enabled":         operation_setting.SelfUseModeEnabled,
 		"register_enabled":              common.RegisterEnabled,
 		"password_login_enabled":        common.PasswordLoginEnabled,

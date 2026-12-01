@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.6] - 2026-12-01
+
+### 修复
+
+- 模型广场的「充值价」改为按真实货币显示：配置了 `payment_setting.currency_symbol` 后，充值价用该符号且不再乘额度展示货币的汇率。
+- `/api/status` 增加 `payment_currency_symbol`，供前台读取。
+
+### 说明
+
+- 未配置符号时行为完全不变（沿用 `price × priceRate / usdExchangeRate × 显示汇率`），因此默认安装与既有测试语义不变。
+- 充值页（预设面额、实付、确认弹窗）与模型广场充值价现在共用同一符号设置。
+
 ## [v1.0.0-ntse.5] - 2026-12-01
 
 ### 新增
