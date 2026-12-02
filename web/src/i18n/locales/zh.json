@@ -59,6 +59,7 @@
     "{{count}} IP(s)": "{{count}} 个 IP",
     "{{count}} linked model records": "{{count}} 条关联模型记录",
     "{{count}} log entries removed.": "已删除 {{count}} 条日志。",
+    "{{count}} groups": "{{count}} 个分组",
     "{{count}} minutes ago": "{{count}} 分钟前",
     "{{count}} model mapping(s)": "{{count}} 条模型映射",
     "{{count}} model(s) redirected": "已重定向 {{count}} 个模型",

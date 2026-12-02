@@ -162,42 +162,44 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <PageTransition className='relative mx-auto w-full max-w-6xl px-6 pt-16 pb-10'>
-          {/* Editorial header: no gradient wash, one hairline rule. */}
-          <header className='border-border border-b pb-8'>
-            <div className='flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
-              <span className='text-primary'>01</span>
-              <span aria-hidden className='bg-border h-px w-6' />
-              <span className='text-muted-foreground'>{t('Model Square')}</span>
-            </div>
-
-            <div className='mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-6'>
-              <div className='min-w-0'>
-                <h1 className='text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.035em]'>
-                  {t('This site currently has {{count}} models enabled', {
-                    count: models?.length || 0,
-                  })}
-                </h1>
-                <p className='text-muted-foreground mt-3 max-w-xl text-sm leading-relaxed'>
-                  {t(
-                    'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-                  )}
-                </p>
+        <PageTransition className='relative mx-auto w-full max-w-6xl px-6 pt-8 pb-10 sm:pt-10'>
+          {/* Compact header: identity, counts and search on one band so the first
+              models are visible without scrolling past a headline. */}
+          <header className='border-border flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between'>
+            <div className='min-w-0'>
+              <div className='flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] uppercase'>
+                <span className='text-primary'>01</span>
+                <span aria-hidden className='bg-border h-px w-6' />
+                <span className='text-muted-foreground'>{t('Pricing')}</span>
               </div>
 
-              <SearchBar
-                value={searchInput}
-                onChange={setSearchInput}
-                onClear={clearSearch}
-                placeholder={t(
-                  'Search model name, provider, endpoint, or tag...'
-                )}
-                className='w-full shrink-0 sm:w-80'
-              />
+              <h1 className='mt-2 text-[clamp(1.25rem,2.4vw,1.6rem)] leading-tight font-semibold tracking-[-0.02em]'>
+                {t('Model Square')}
+              </h1>
+
+              <p className='text-muted-foreground mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums'>
+                <span>{t('{{count}} models', { count: models?.length || 0 })}</span>
+                <span aria-hidden className='bg-border h-3 w-px' />
+                <span>{t('{{count}} vendors', { count: vendors?.length || 0 })}</span>
+                <span aria-hidden className='bg-border h-3 w-px' />
+                <span>
+                  {t('{{count}} groups', { count: availableGroups.length })}
+                </span>
+              </p>
             </div>
+
+            <SearchBar
+              value={searchInput}
+              onChange={setSearchInput}
+              onClear={clearSearch}
+              placeholder={t(
+                'Search model name, provider, endpoint, or tag...'
+              )}
+              className='w-full shrink-0 sm:w-80'
+            />
           </header>
 
-          <div className='mt-8 grid gap-6 xl:grid-cols-[220px_minmax(0,1fr)]'>
+          <div className='mt-6 grid gap-6 xl:grid-cols-[220px_minmax(0,1fr)]'>
             <PricingSidebar
               quotaTypeFilter={quotaTypeFilter}
               endpointTypeFilter={endpointTypeFilter}
