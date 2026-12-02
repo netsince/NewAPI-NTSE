@@ -119,6 +119,10 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"PUT /api/user/":                                   accessTokenScopeRule("user:write"),
 	"DELETE /api/user/:id":                             accessTokenScopeRule("user:write"),
 	"DELETE /api/user/:id/reset_passkey":               accessTokenScopeRule("user:write"),
+
+	// router/api-router.go: /api/register-ip-guard (admin)
+	"GET /api/register-ip-guard/":        accessTokenScopeRule("user:read"),
+	"POST /api/register-ip-guard/unlock": accessTokenScopeRule("user:write"),
 	"GET /api/user/2fa/stats":                          accessTokenScopeRule("user:read"),
 	"DELETE /api/user/:id/2fa":                         accessTokenScopeRule("user:write"),
 
