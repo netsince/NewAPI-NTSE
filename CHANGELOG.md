@@ -6,6 +6,25 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.11] - 2026-12-03
+
+### 合并上游
+
+合入上游 `04dfcbb71..5911c8cca` 共 7 个修复，无冲突（上游改动的 27 个文件与本分支改动的 136 个文件无交集）。
+
+1. `5911c8cca` Redis 限流检查在客户端取消时返回 499，超时与 Redis 故障仍为 500。本站未启用 Redis，无运行时影响。
+2. `5f56c685d` Gemini 流式只在终止块输出一次 `finish_reason`，不再每个含 functionCall 的块都置 `tool_calls`。本站无 Gemini 类型渠道。
+3. `16369071a` 归一化 `/pg/` Playground 路径，修复 Playground 下 advanced custom / vLLM / provider plugin 渠道被路由过滤拒绝的问题。本站两个 type 58 渠道此前在 Playground 不可用，此修复对其生效。
+4. `1c0b4d647` 订阅结算改为按上限截断而非整笔拒绝，避免超出部分导致后续请求免费。本站未启用订阅。
+5. `0d0d396f4` 未完成任务查询改为围绕终态的状态区间，使 PostgreSQL/SQLite 能命中 `idx_tasks_status`。本站无异步任务。
+6. `b69778632` OpenAI 流式在首个非空输出才记录首字节时间，此前首个空 chunk 就记时。影响模型广场的性能统计。
+7. `f0c94957f` 启用 VolcEngine 上游模型发现。本站无此渠道。
+
+### 说明
+
+- 上游未包含任何 CVE 编号或安全公告类修复。
+- 上游新增的 Go 测试文件（`stream_first_response_test.go`、`subscription_settle_test.go`、`stream_scanner_test.go`）未被本项目 CI 执行——发布流水线只有 `go build`。
+
 ## [v1.0.0-ntse.10] - 2026-12-03
 
 ### 新增
