@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { ChevronDown, Loader2 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -109,6 +109,9 @@ export function SignUpForm({
 
   const emailValue = form.watch('email')
   const emailVerificationRequired = !!status?.email_verification
+  const emailPolicyEnabled = !!status?.email_domain_restriction_enabled
+  const allowedEmailDomains = status?.email_domain_whitelist ?? []
+  const [showEmailPolicy, setShowEmailPolicy] = useState(false)
   const hasUserAgreement = Boolean(status?.user_agreement_enabled)
   const hasPrivacyPolicy = Boolean(status?.privacy_policy_enabled)
   const requiresLegalConsent = hasUserAgreement || hasPrivacyPolicy
@@ -198,6 +201,10 @@ export function SignUpForm({
     if (await sendCode(emailValue || '')) {
       setTurnstileToken('')
       setTurnstileWidgetKey((current) => current + 1)
+    } else if (emailPolicyEnabled) {
+      // A rejection here is almost always the domain policy, so open the scope
+      // instead of leaving the visitor to guess what address would work.
+      setShowEmailPolicy(true)
     }
   }
 
@@ -346,6 +353,47 @@ export function SignUpForm({
                 </FormItem>
               )}
             />
+
+            {emailPolicyEnabled && allowedEmailDomains.length > 0 && (
+              <div className='-mt-1'>
+                <button
+                  type='button'
+                  onClick={() => setShowEmailPolicy((value) => !value)}
+                  aria-expanded={showEmailPolicy}
+                  className='text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs underline-offset-2 hover:underline'
+                >
+                  <ChevronDown
+                    aria-hidden
+                    className={`size-3.5 transition-transform ${showEmailPolicy ? 'rotate-180' : ''}`}
+                  />
+                  {showEmailPolicy
+                    ? t('Hide allowed email domains')
+                    : t('View allowed email domains')}
+                </button>
+
+                {showEmailPolicy && (
+                  <div className='border-border/60 text-muted-foreground mt-2 space-y-1.5 border-l pl-3 text-xs leading-5'>
+                    <div className='flex flex-wrap items-center gap-1'>
+                      <span>{t('Allowed email domains')}:</span>
+                      {allowedEmailDomains.map((domain) => (
+                        <span
+                          key={domain}
+                          className='border-border/70 rounded border px-1.5 font-mono text-[11px]'
+                        >
+                          @{domain}
+                        </span>
+                      ))}
+                    </div>
+                    {status?.email_alias_restriction_enabled && (
+                      <p>{t('Emails must not contain + or a dot before the @')}</p>
+                    )}
+                    {allowedEmailDomains.includes('qq.com') && (
+                      <p>{t('A @qq.com mailbox must be the QQ number itself')}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Verification Code Field */}
             <div className='flex items-end gap-2'>

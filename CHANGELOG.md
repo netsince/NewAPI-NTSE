@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.10] - 2026-12-03
+
+### 新增
+
+- 注册页新增「查看允许的邮箱范围」：邮箱域名受限时，邮箱输入框下方可出现可展开面板，列出允许的域名与命名规则（不含 `+`/`.`、QQ 必须纯数字）。
+- 发送验证码被拒时该面板自动展开，访客不用猜什么地址能注册。
+- `/api/status` 增加 `email_domain_restriction_enabled`、`email_domain_whitelist`、`email_alias_restriction_enabled` 三个字段。
+
+### 修复
+
+- 声明 `/api/register-ip-guard` 两个接口的 access token 作用域，此前用访问令牌调用会返回 `ACCESS_TOKEN_ROUTE_UNDECLARED`。
+
 ## [v1.0.0-ntse.9] - 2026-12-02
 
 ### 新增
