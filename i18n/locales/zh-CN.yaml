@@ -48,6 +48,7 @@ relay.response_rejected: "回复被策略中止"
 
 # Emails and the name of the token created at registration
 user.default_token_name: "{{.Username}}的初始令牌"
+user.register_ip_locked: "该网络地址今日注册次数已达上限，注册已锁定至 {{.time}}。如需解封请联系管理员。"
 email.verification.subject: "{{.SystemName}}邮箱验证邮件"
 email.verification.greeting: "您好，你正在进行{{.SystemName}}邮箱验证。"
 email.verification.code: "您的验证码为: <strong>{{.Code}}</strong>"

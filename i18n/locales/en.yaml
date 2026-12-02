@@ -47,6 +47,7 @@ relay.response_rejected: "Response stopped by policy"
 
 # Emails and the name of the token created at registration
 user.default_token_name: "{{.Username}}'s initial token"
+user.register_ip_locked: "This network address reached the daily registration limit. Registration is locked until {{.time}}. Contact the administrator to unlock it."
 email.verification.subject: "{{.SystemName}} email verification"
 email.verification.greeting: "Hello, you are verifying your email address for {{.SystemName}}."
 email.verification.code: "Your verification code is: <strong>{{.Code}}</strong>"

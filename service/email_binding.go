@@ -19,6 +19,10 @@ var (
 	ErrAccountEmailInvalid    = errors.New("Please enter a valid email address")
 	ErrAccountEmailRestricted = errors.New("This email address is not allowed by the administrator's email policy.")
 	ErrEmailBindingDelivery   = errors.New("Verification email could not be sent. Start email verification again.")
+	// ErrQQEmailDigitsOnly covers the shared-mailbox abuse seen on qq.com: one
+	// phone can mint unlimited accounts through alias tricks, so the local part
+	// must be the plain QQ number.
+	ErrQQEmailDigitsOnly = errors.New("QQ mailbox must be the QQ number itself: digits only before @qq.com")
 )
 
 type EmailBindingData struct {
@@ -51,7 +55,28 @@ func ValidateAccountEmail(email string) (string, error) {
 	if common.EmailAliasRestrictionEnabled && strings.ContainsAny(parts[0], "+.") {
 		return "", ErrAccountEmailRestricted
 	}
+	if err := validateQQMailboxLocalPart(parts[0], parts[1]); err != nil {
+		return "", err
+	}
 	return email, nil
+}
+
+// validateQQMailboxLocalPart rejects qq.com aliases. The rule is unconditional:
+// a QQ mailbox whose local part is not the bare QQ number is either a typo or
+// an alias used to register several accounts from one inbox.
+func validateQQMailboxLocalPart(local, domain string) error {
+	if domain != "qq.com" {
+		return nil
+	}
+	if local == "" {
+		return ErrQQEmailDigitsOnly
+	}
+	for _, r := range local {
+		if r < '0' || r > '9' {
+			return ErrQQEmailDigitsOnly
+		}
+	}
+	return nil
 }
 
 func StartEmailBinding(identity AuthIdentity, authorization *model.AuthFlowAuthorization, email string, lang string) (*EmailBindingData, error) {

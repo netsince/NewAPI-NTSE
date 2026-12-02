@@ -171,6 +171,15 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.GET("/2fa/stats", controller.Admin2FAStats)
 				adminRoute.DELETE("/:id/2fa", controller.AdminDisable2FA)
 			}
+
+			// Registration IP guards live outside /user/admin so the static path
+			// cannot collide with the /:id routes above.
+			registerGuardRoute := apiRouter.Group("/register-ip-guard")
+			registerGuardRoute.Use(middleware.AdminAuth())
+			{
+				registerGuardRoute.GET("/", controller.GetRegisterIPGuards)
+				registerGuardRoute.POST("/unlock", controller.UnlockRegisterIP)
+			}
 		}
 
 		// Subscription billing (plans, purchase, admin management)

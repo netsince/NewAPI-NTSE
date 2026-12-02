@@ -60,6 +60,11 @@ const (
 const (
 	MsgUserDefaultTokenName = "user.default_token_name"
 
+	// MsgRegisterIPLocked is shown when one address already used its daily
+	// registration allowance. It names the unlock time so the visitor does not
+	// keep retrying blindly.
+	MsgRegisterIPLocked = "user.register_ip_locked"
+
 	MsgEmailVerificationSubject  = "email.verification.subject"
 	MsgEmailVerificationGreeting = "email.verification.greeting"
 	MsgEmailVerificationCode     = "email.verification.code"

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/i18n"
@@ -214,6 +215,22 @@ func writeLoginResponse(c *gin.Context, user *model.User, bundle *service.AuthBu
 	})
 }
 
+// registerIPLocked reports whether this source address already spent its daily
+// registration allowance. The check runs before any work so a locked host cannot
+// burn email codes or usernames.
+func registerIPLocked(c *gin.Context) bool {
+	lockedUntil, err := model.RegisterIPLockedUntil(c.ClientIP())
+	if err != nil {
+		common.SysLog(common.LogText("register ip guard read failed: %v", err))
+		return false
+	}
+	if lockedUntil <= common.GetTimestamp() {
+		return false
+	}
+	common.ApiErrorMsg(c, i18n.T(c, i18n.MsgRegisterIPLocked, map[string]any{"time": time.Unix(lockedUntil, 0).Format("2006-01-02 15:04")}))
+	return true
+}
+
 func Register(c *gin.Context) {
 	if !common.RegisterEnabled {
 		common.ApiErrorT(c, "New user registration has been disabled by administrator")
@@ -221,6 +238,9 @@ func Register(c *gin.Context) {
 	}
 	if !common.PasswordRegisterEnabled {
 		common.ApiErrorT(c, "Password registration has been disabled by administrator, please use third-party account verification")
+		return
+	}
+	if registerIPLocked(c) {
 		return
 	}
 	var user model.User
@@ -290,6 +310,11 @@ func Register(c *gin.Context) {
 		}
 		common.ApiError(c, err)
 		return
+	}
+
+	if _, err := model.RecordRegisterIPSuccess(c.ClientIP()); err != nil {
+		// The account exists already; a counter failure must not fail the signup.
+		common.SysLog(common.LogText("register ip guard write failed: %v", err))
 	}
 
 	// 获取插入后的用户ID
