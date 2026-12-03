@@ -6,6 +6,24 @@
 
 ## [Unreleased]
 
+## [v1.0.0-ntse.13] - 2026-12-03
+
+### 新增
+
+- 兑换码编辑表单新增「不参与邀请返佣」开关，对应 `exclude_rebate` 字段，默认关闭（即默认参与）。
+- 封号回收：管理员禁用或删除被邀请人时，自动从其邀请人余额中收回此前发放的返佣。
+
+### 说明
+
+- 回收以兑换码上的 `rebate_quota` 为准，并用 `rebate_reclaimed` 做一次性抢占，重复禁用不会重复扣款。
+- 邀请人余额扣到 0 为止，不出现负余额；实际回收金额记入管理审计（`rebate_reclaimed` / `rebate_inviter_id`）。
+- 删除用户路径在删除前回收，避免邀请人关系丢失后无法追账。
+
+### 测试
+
+- 新增 `TestSettleRedemptionRebateConcurrent`（8 并发只发一次）、`TestReclaimRedemptionRebate`、`TestReclaimRedemptionRebateFloorsAtZero`。
+- 新增 `.github/workflows/test.yml`：手动触发的 Go 测试流水线，返佣用例失败即中断。
+
 ## [v1.0.0-ntse.12] - 2026-12-03
 
 ### 新增
