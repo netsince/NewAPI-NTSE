@@ -40,6 +40,12 @@ const OPERATIONS_SECTIONS = [
             settings.ResponseModelWarningEnabled !== false,
           ModelMappingVisibleEnabled:
             settings.ModelMappingVisibleEnabled !== false,
+          'redemption_rebate_setting.enabled':
+            settings['redemption_rebate_setting.enabled'] === true,
+          'redemption_rebate_setting.rate':
+            settings['redemption_rebate_setting.rate'] ?? 0.3,
+          'redemption_rebate_setting.cap_quota':
+            settings['redemption_rebate_setting.cap_quota'] ?? 50000000,
         }}
       />
     ),

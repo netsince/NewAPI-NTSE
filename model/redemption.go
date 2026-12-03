@@ -23,6 +23,11 @@ type Redemption struct {
 	UsedUserId   int            `json:"used_user_id"`
 	DeletedAt    gorm.DeletedAt `gorm:"index"`
 	ExpiredTime  int64          `json:"expired_time" gorm:"bigint"` // 过期时间，0 表示不过期
+	// ExcludeRebate keeps one code out of the inviter rebate, for promo codes and
+	// gifts that should not pay a referrer. Off by default: every code pays.
+	ExcludeRebate bool `json:"exclude_rebate" gorm:"default:false"`
+	// RebateQuota records what this redemption paid the inviter, for auditing.
+	RebateQuota int `json:"rebate_quota" gorm:"default:0"`
 }
 
 func GetAllRedemptions(startIdx int, num int) (redemptions []*Redemption, total int64, err error) {
@@ -147,6 +152,7 @@ func Redeem(key string, userId int) (quota int, err error) {
 		keyCol = `"key"`
 	}
 	common.RandomSleep()
+	rebateInviter, rebateQuota := 0, 0
 	err = DB.Transaction(func(tx *gorm.DB) error {
 		err := lockForUpdate(tx).Where(keyCol+" = ?", key).First(redemption).Error
 		if err != nil {
@@ -174,7 +180,18 @@ func Redeem(key string, userId int) (quota int, err error) {
 		if result.RowsAffected == 0 {
 			return errors.New("redemption code already used")
 		}
-		return creditTopUpQuota(tx, userId, redemption.Quota, nil)
+		if err := creditTopUpQuota(tx, userId, redemption.Quota, nil); err != nil {
+			return err
+		}
+		rebateInviter, rebateQuota = settleRedemptionRebate(tx, userId, redemption)
+		if rebateQuota > 0 {
+			redemption.RebateQuota = rebateQuota
+			if err := tx.Model(&Redemption{}).Where("id = ?", redemption.Id).
+				Update("rebate_quota", rebateQuota).Error; err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 	if err != nil {
 		common.SysError(common.LogText("redemption failed: %s", err.Error()))
@@ -182,6 +199,7 @@ func Redeem(key string, userId int) (quota int, err error) {
 	}
 	syncCreditUserQuotaCache(userId, redemption.Quota, common.LogText("redemption"))
 	RecordLog(userId, LogTypeTopup, common.NewMessage("Topped up {{quota}} with a redemption code, code ID {{id}}", map[string]any{"quota": logger.FormatQuota(redemption.Quota), "id": redemption.Id}))
+	recordRedemptionRebate(rebateInviter, rebateQuota, redemption.Id, userId)
 	return redemption.Quota, nil
 }
 
@@ -211,6 +229,8 @@ func (redemption *Redemption) Update() error {
 		return err
 	}
 	var err error
+	// exclude_rebate is deliberately absent: the edit form does not send it, so
+	// selecting it here would reset an excluded code back to participating.
 	err = DB.Model(redemption).Select("name", "status", "quota", "redeemed_time", "expired_time").Updates(redemption).Error
 	return err
 }

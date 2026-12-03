@@ -367,6 +367,9 @@ export type OperationsSettings = {
   SelfUseModeEnabled: boolean
   ResponseModelWarningEnabled: boolean
   ModelMappingVisibleEnabled: boolean
+  'redemption_rebate_setting.enabled': boolean
+  'redemption_rebate_setting.rate': number
+  'redemption_rebate_setting.cap_quota': number
   QuotaRemindEnabled: boolean
   QuotaRemindThreshold: string
   EmailProvider: 'smtp' | 'resend'

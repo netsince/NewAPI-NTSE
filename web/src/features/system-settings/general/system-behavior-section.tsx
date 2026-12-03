@@ -26,8 +26,11 @@ import {
   FormControl,
   FormDescription,
   FormField,
+  FormItem,
   FormLabel,
+  FormMessage,
 } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 
 import {
@@ -46,6 +49,9 @@ const behaviorSchema = z.object({
   SelfUseModeEnabled: z.boolean(),
   ResponseModelWarningEnabled: z.boolean(),
   ModelMappingVisibleEnabled: z.boolean(),
+  'redemption_rebate_setting.enabled': z.boolean(),
+  'redemption_rebate_setting.rate': z.coerce.number().min(0).max(1),
+  'redemption_rebate_setting.cap_quota': z.coerce.number().min(0),
 })
 
 type BehaviorFormValues = z.infer<typeof behaviorSchema>
@@ -191,6 +197,90 @@ export function SystemBehaviorSection({
                   />
                 </FormControl>
               </SettingsSwitchItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='redemption_rebate_setting.enabled'
+            render={({ field }) => (
+              <SettingsSwitchItem>
+                <SettingsSwitchContent>
+                  <FormLabel>{t('Redemption rebate')}</FormLabel>
+                  <FormDescription>
+                    {t(
+                      'Pay the inviter a share of the first redemption code their invitee uses'
+                    )}
+                  </FormDescription>
+                </SettingsSwitchContent>
+                <FormControl>
+                  <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+              </SettingsSwitchItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='redemption_rebate_setting.rate'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Rebate rate')}</FormLabel>
+                <FormControl>
+                  <Input
+                    type='number'
+                    step='0.01'
+                    min='0'
+                    max='1'
+                    value={field.value ?? ''}
+                    onChange={(event) =>
+                      field.onChange(
+                        event.target.value === ''
+                          ? undefined
+                          : event.target.valueAsNumber
+                      )
+                    }
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t('0.3 means the inviter receives 30% of the redeemed quota')}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='redemption_rebate_setting.cap_quota'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Rebate cap')}</FormLabel>
+                <FormControl>
+                  <Input
+                    type='number'
+                    step='1'
+                    min='0'
+                    value={field.value ?? ''}
+                    onChange={(event) =>
+                      field.onChange(
+                        event.target.value === ''
+                          ? undefined
+                          : event.target.valueAsNumber
+                      )
+                    }
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t(
+                    'Quota units, not the displayed currency. 50000000 equals 100 in the default unit.'
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
             )}
           />
         </SettingsForm>
