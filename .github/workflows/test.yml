@@ -42,7 +42,7 @@ jobs:
 
       # Invite rebate is money movement: these must fail loudly, not be skipped.
       - name: Rebate tests
-        run: go test ./model/ -run 'TestRedemptionRebateFor|TestSettleRedemptionRebate|TestRedeemPaysInviterOnFirstCodeOnly' -v -count=1
+        run: go test ./model/ -run 'TestRedemptionRebateFor|TestSettleRedemptionRebate|TestRedeemPaysInviterOnFirstCodeOnly|TestReclaimRedemptionRebate' -v -count=1
 
       # The rest of the model package runs for context; a pre-existing failure
       # elsewhere should not block the rebate evidence above.

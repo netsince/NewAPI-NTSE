@@ -1160,6 +1160,7 @@ func ManageUser(c *gin.Context) {
 		if authorization == nil {
 			return
 		}
+		reclaimedInviter, reclaimedQuota := model.ReclaimRedemptionRebate(user.Id)
 		revokedAccessTokens, err := user.Delete()
 		if err != nil {
 			common.ApiError(c, err)
@@ -1172,6 +1173,8 @@ func ManageUser(c *gin.Context) {
 		}
 		recordManageAuditFor(c, user.Id, "user.manage", map[string]any{
 			"action":                req.Action,
+			"rebate_reclaimed":      reclaimedQuota,
+			"rebate_inviter_id":     reclaimedInviter,
 			"username":              user.Username,
 			"id":                    user.Id,
 			"verification_method":   authorization.Method,
@@ -1247,8 +1250,16 @@ func ManageUser(c *gin.Context) {
 	if err := model.InvalidateUserTokensCache(user.Id); err != nil {
 		common.SysLog(common.LogText("failed to invalidate tokens cache for user %d: %s", user.Id, err.Error()))
 	}
+	// A disabled invitee takes their inviter's rebate with them: the reward was
+	// for bringing in a working account, not for a banned one.
+	reclaimedInviter, reclaimedQuota := 0, 0
+	if req.Action == "disable" {
+		reclaimedInviter, reclaimedQuota = model.ReclaimRedemptionRebate(user.Id)
+	}
 	recordManageAuditFor(c, user.Id, "user.manage", map[string]any{
 		"action":              req.Action,
+		"rebate_reclaimed":    reclaimedQuota,
+		"rebate_inviter_id":   reclaimedInviter,
 		"username":            user.Username,
 		"id":                  user.Id,
 		"verification_method": authorization.Method,

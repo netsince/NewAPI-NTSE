@@ -2,6 +2,7 @@ package model
 
 import (
 	"fmt"
+	"sync"
 	"testing"
 
 	"github.com/QuantumNous/new-api/common"
@@ -193,7 +194,94 @@ func TestRedeemPaysInviterOnFirstCodeOnly(t *testing.T) {
 	assert.Equal(t, 300_000, afterSecond.Quota, "the second redemption pays nothing more")
 }
 
+
+func TestSettleRedemptionRebateConcurrent(t *testing.T) {
+	prepareRebateEnv(t)
+	rebateSetting(true, 0.3, 0)
+
+	inviter := insertRebateUser(t, "inviter-race", 0, 0)
+	invitee := insertRebateUser(t, "invitee-race", inviter.Id, 0)
+
+	const workers = 8
+	results := make([]int, workers)
+	errs := make([]error, workers)
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func(index int) {
+			defer wg.Done()
+			errs[index] = DB.Transaction(func(tx *gorm.DB) error {
+				_, paid := settleRedemptionRebate(tx, invitee.Id, &Redemption{Id: 100 + index, Quota: 1_000_000})
+				results[index] = paid
+				return nil
+			})
+		}(i)
+	}
+	wg.Wait()
+
+	total := 0
+	for i := range results {
+		require.NoError(t, errs[i])
+		total += results[i]
+	}
+	assert.Equal(t, 300_000, total, "only one concurrent redemption may pay")
+
+	var refreshed User
+	require.NoError(t, DB.First(&refreshed, inviter.Id).Error)
+	assert.Equal(t, 300_000, refreshed.Quota)
+}
 // InviterSnapshot reads one column without loading the whole user row.
 type InviterSnapshot struct {
 	Quota int
+}
+func TestReclaimRedemptionRebate(t *testing.T) {
+	prepareRebateEnv(t)
+	rebateSetting(true, 0.3, 0)
+
+	inviter := insertRebateUser(t, "inviter-reclaim", 0, 0)
+	invitee := insertRebateUser(t, "invitee-reclaim", inviter.Id, 0)
+
+	code := Redemption{Key: "reclaim-code-1", Name: "c", Quota: 1_000_000, Status: common.RedemptionCodeStatusEnabled}
+	require.NoError(t, DB.Create(&code).Error)
+	_, err := Redeem(code.Key, invitee.Id)
+	require.NoError(t, err)
+
+	var afterPay User
+	require.NoError(t, DB.First(&afterPay, inviter.Id).Error)
+	require.Equal(t, 300_000, afterPay.Quota)
+
+	paidInviter, paidQuota := ReclaimRedemptionRebate(invitee.Id)
+	assert.Equal(t, inviter.Id, paidInviter)
+	assert.Equal(t, 300_000, paidQuota)
+
+	var afterReclaim User
+	require.NoError(t, DB.First(&afterReclaim, inviter.Id).Error)
+	assert.Equal(t, 0, afterReclaim.Quota)
+
+	againInviter, againQuota := ReclaimRedemptionRebate(invitee.Id)
+	assert.Equal(t, 0, againInviter, "a second disable must not debit twice")
+	assert.Equal(t, 0, againQuota)
+}
+
+func TestReclaimRedemptionRebateFloorsAtZero(t *testing.T) {
+	prepareRebateEnv(t)
+	rebateSetting(true, 0.3, 0)
+
+	inviter := insertRebateUser(t, "inviter-floor", 0, 0)
+	invitee := insertRebateUser(t, "invitee-floor", inviter.Id, 0)
+
+	code := Redemption{Key: "reclaim-code-floor", Name: "c", Quota: 1_000_000, Status: common.RedemptionCodeStatusEnabled}
+	require.NoError(t, DB.Create(&code).Error)
+	_, err := Redeem(code.Key, invitee.Id)
+	require.NoError(t, err)
+
+	// The inviter spends the rebate before the invitee is banned.
+	require.NoError(t, DB.Model(&User{}).Where("id = ?", inviter.Id).Update("quota", 100).Error)
+
+	_, reclaimed := ReclaimRedemptionRebate(invitee.Id)
+	assert.Equal(t, 300_000, reclaimed)
+
+	var after User
+	require.NoError(t, DB.First(&after, inviter.Id).Error)
+	assert.Equal(t, 0, after.Quota, "a spent wallet floors at zero, never negative")
 }

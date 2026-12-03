@@ -3698,6 +3698,8 @@
     "Loading setup status…": "正在載入設定狀態…",
     "Loading verification methods...": "正在載入驗證方式…",
     "Loading...": "載入中...",
+    "Exclude from referral rebate": "不參與邀請返傭",
+    "Whoever redeems this code will not pay their inviter a rebate": "兌換此碼的人不會為其邀請人產生返傭",
     "Redemption rebate": "兌換碼返傭",
     "Pay the inviter a share of the first redemption code their invitee uses": "被邀請人首次兌換時，按面額比例返給邀請人",
     "Rebate rate": "返傭比例",

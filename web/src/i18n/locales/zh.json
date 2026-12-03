@@ -3698,6 +3698,8 @@
     "Loading setup status…": "正在加载设置状态…",
     "Loading verification methods...": "正在加载验证方式…",
     "Loading...": "加载中...",
+    "Exclude from referral rebate": "不参与邀请返佣",
+    "Whoever redeems this code will not pay their inviter a rebate": "兑换此码的人不会给其邀请人产生返佣",
     "Redemption rebate": "兑换码返佣",
     "Pay the inviter a share of the first redemption code their invitee uses": "被邀请人首次兑换时，按面值比例返给邀请人",
     "Rebate rate": "返佣比例",

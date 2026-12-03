@@ -45,6 +45,7 @@ export function getRedemptionFormSchema(t: TFunction) {
       .min(REDEMPTION_VALIDATION.COUNT_MIN, msg.COUNT_INVALID)
       .max(REDEMPTION_VALIDATION.COUNT_MAX, msg.COUNT_INVALID)
       .optional(),
+    exclude_rebate: z.boolean(),
   })
 }
 
@@ -53,6 +54,7 @@ export type RedemptionFormValues = {
   quota_dollars: number
   expired_time: Date | null
   count?: number
+  exclude_rebate: boolean
 }
 
 // ============================================================================
@@ -64,6 +66,7 @@ export const REDEMPTION_FORM_DEFAULT_VALUES: RedemptionFormValues = {
   quota_dollars: 10,
   expired_time: null,
   count: 1,
+  exclude_rebate: false,
 }
 
 // ============================================================================
@@ -83,6 +86,7 @@ export function transformFormDataToPayload(
       ? Math.floor(data.expired_time.getTime() / 1000)
       : 0,
     count: data.count || 1,
+    exclude_rebate: data.exclude_rebate,
   }
 }
 
@@ -100,5 +104,6 @@ export function transformRedemptionToFormDefaults(
         ? new Date(redemption.expired_time * 1000)
         : null,
     count: 1,
+    exclude_rebate: redemption.exclude_rebate ?? false,
   }
 }

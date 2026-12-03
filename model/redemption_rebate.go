@@ -61,6 +61,58 @@ func settleRedemptionRebate(tx *gorm.DB, inviteeId int, redemption *Redemption) 
 	return invitee.InviterId, rebate
 }
 
+
+// ReclaimRedemptionRebate takes back the rebate an inviter received for this
+// invitee, used when the invitee is disabled or deleted for abuse. The inviter's
+// wallet floors at zero: a spendable balance must never go negative, and a
+// partial clawback is still recorded.
+//
+// Returns the inviter id and the quota actually removed.
+func ReclaimRedemptionRebate(inviteeId int) (int, int) {
+	if inviteeId <= 0 {
+		return 0, 0
+	}
+	var redemption Redemption
+	err := DB.Where("used_user_id = ? AND rebate_quota > 0 AND rebate_reclaimed = ?", inviteeId, false).
+		Order("id ASC").First(&redemption).Error
+	if err != nil {
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			common.SysError(common.LogText("rebate reclaim: lookup invitee %d failed: %v", inviteeId, err))
+		}
+		return 0, 0
+	}
+
+	var invitee User
+	if err := DB.Unscoped().Select("id", "inviter_id").First(&invitee, inviteeId).Error; err != nil {
+		return 0, 0
+	}
+	if invitee.InviterId <= 0 || invitee.InviterId == inviteeId {
+		return 0, 0
+	}
+
+	// Claim the clawback first: only one disable wins, so a repeated ban is a no-op.
+	claim := DB.Model(&Redemption{}).
+		Where("id = ? AND rebate_reclaimed = ?", redemption.Id, false).
+		Update("rebate_reclaimed", true)
+	if claim.Error != nil || claim.RowsAffected == 0 {
+		return 0, 0
+	}
+
+	result := DB.Model(&User{}).
+		Where("id = ?", invitee.InviterId).
+		Update("quota", gorm.Expr("CASE WHEN quota >= ? THEN quota - ? ELSE 0 END", redemption.RebateQuota, redemption.RebateQuota))
+	if result.Error != nil {
+		common.SysError(common.LogText("rebate reclaim: debit inviter %d failed: %v", invitee.InviterId, result.Error))
+		return 0, 0
+	}
+
+	syncCreditUserQuotaCache(invitee.InviterId, -redemption.RebateQuota, common.LogText("rebate reclaim"))
+	RecordLog(invitee.InviterId, LogTypeTopup, common.NewMessage(
+		"Referral rebate {{quota}} reclaimed: invitee #{{invitee}} was disabled",
+		map[string]any{"quota": logger.FormatQuota(redemption.RebateQuota), "invitee": inviteeId},
+	))
+	return invitee.InviterId, redemption.RebateQuota
+}
 // recordRedemptionRebate writes the inviter's log line and refreshes their
 // cached quota. Called after the redeem transaction commits.
 func recordRedemptionRebate(inviterId int, rebate int, redemptionId int, inviteeId int) {

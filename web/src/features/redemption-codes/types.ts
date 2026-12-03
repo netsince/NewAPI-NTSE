@@ -33,6 +33,9 @@ export const redemptionSchema = z.object({
   redeemed_time: z.number(),
   expired_time: z.number(), // 0 for never expires
   used_user_id: z.number(),
+  exclude_rebate: z.boolean().optional(),
+  rebate_quota: z.number().optional(),
+  rebate_reclaimed: z.boolean().optional(),
 })
 
 export type Redemption = z.infer<typeof redemptionSchema>
@@ -77,6 +80,8 @@ export interface RedemptionFormData {
   expired_time: number
   count?: number // Only for create
   status?: number // Only for status update
+  /** Keep this code out of the inviter rebate */
+  exclude_rebate?: boolean
 }
 
 // ============================================================================

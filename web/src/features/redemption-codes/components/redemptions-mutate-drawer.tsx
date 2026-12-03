@@ -41,6 +41,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import {
   Sheet,
   SheetClose,
@@ -335,6 +336,31 @@ export function RedemptionsMutateDrawer({
                               })}
                         </FormDescription>
                         <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='exclude_rebate'
+                    render={({ field }) => (
+                      <FormItem className='flex flex-row items-center justify-between gap-4 space-y-0 rounded-md border p-3'>
+                        <div className='space-y-1'>
+                          <FormLabel>
+                            {t('Exclude from referral rebate')}
+                          </FormLabel>
+                          <FormDescription>
+                            {t(
+                              'Whoever redeems this code will not pay their inviter a rebate'
+                            )}
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
                       </FormItem>
                     )}
                   />

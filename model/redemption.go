@@ -28,6 +28,9 @@ type Redemption struct {
 	ExcludeRebate bool `json:"exclude_rebate" gorm:"default:false"`
 	// RebateQuota records what this redemption paid the inviter, for auditing.
 	RebateQuota int `json:"rebate_quota" gorm:"default:0"`
+	// RebateReclaimed marks a payout already taken back after the invitee was
+	// disabled, so banning the same person twice cannot charge the inviter twice.
+	RebateReclaimed bool `json:"rebate_reclaimed" gorm:"default:false"`
 }
 
 func GetAllRedemptions(startIdx int, num int) (redemptions []*Redemption, total int64, err error) {
@@ -229,9 +232,7 @@ func (redemption *Redemption) Update() error {
 		return err
 	}
 	var err error
-	// exclude_rebate is deliberately absent: the edit form does not send it, so
-	// selecting it here would reset an excluded code back to participating.
-	err = DB.Model(redemption).Select("name", "status", "quota", "redeemed_time", "expired_time").Updates(redemption).Error
+	err = DB.Model(redemption).Select("name", "status", "quota", "redeemed_time", "expired_time", "exclude_rebate").Updates(redemption).Error
 	return err
 }
 
