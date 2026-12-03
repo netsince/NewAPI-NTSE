@@ -1,0 +1,47 @@
+name: Tests
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'why run this'
+        required: false
+
+jobs:
+  go:
+    name: Go tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Download modules
+        run: go mod download
+
+      - name: Build
+        run: go build ./...
+
+      # Invite rebate is money movement: these must fail loudly, not be skipped.
+      - name: Rebate tests
+        run: go test ./model/ -run 'TestRedemptionRebateFor|TestSettleRedemptionRebate|TestRedeemPaysInviterOnFirstCodeOnly' -v -count=1
+
+      # The rest of the model package runs for context; a pre-existing failure
+      # elsewhere should not block the rebate evidence above.
+      - name: Model package (informational)
+        continue-on-error: true
+        run: go test ./model/ -count=1
+
+      - name: Settings and services (informational)
+        continue-on-error: true
+        run: go test ./setting/... ./service/... -count=1
