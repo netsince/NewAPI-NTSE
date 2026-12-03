@@ -29,6 +29,14 @@ jobs:
       - name: Download modules
         run: go mod download
 
+      # main.go embeds web/dist, which only exists after a frontend build.
+      # Tests never import main, so a stub keeps `go build ./...` honest without
+      # spending two minutes on a bun build.
+      - name: Stub frontend assets
+        run: |
+          mkdir -p web/dist
+          printf '<!doctype html><title>test stub</title>' > web/dist/index.html
+
       - name: Build
         run: go build ./...
 
