@@ -145,6 +145,11 @@ export function RechargeFormCard({
     Array.isArray(waffoPayMethods) && waffoPayMethods.length > 0
   const minTopup = getMinTopupAmount(topupInfo)
   const redemptionEnabled = topupInfo?.enable_redemption !== false
+  // Codes bought in an external store are the only way in when no gateway is
+  // configured. The small "get one here" link is invisible in that state, so the
+  // buy step gets a primary button of its own.
+  const redemptionOnlyMode =
+    !hasAnyTopup && redemptionEnabled && Boolean(topupLink)
 
   if (loading) {
     return (
@@ -500,13 +505,15 @@ export function RechargeFormCard({
           )}
         </div>
       ) : (
-        <Alert>
-          <AlertDescription>
-            {t(
-              'Online topup is not enabled. Please use redemption code or contact administrator.'
-            )}
-          </AlertDescription>
-        </Alert>
+        !redemptionOnlyMode && (
+          <Alert>
+            <AlertDescription>
+              {t(
+                'Online topup is not enabled. Please use redemption code or contact administrator.'
+              )}
+            </AlertDescription>
+          </Alert>
+        )
       )}
 
       {/* Creem Products Section */}
@@ -524,6 +531,29 @@ export function RechargeFormCard({
             />
           </div>
         )}
+
+      {redemptionOnlyMode && (
+        <div className='border-border bg-muted/30 space-y-2.5 rounded-md border p-3 sm:space-y-3 sm:p-4'>
+          <p className='text-muted-foreground text-xs leading-relaxed'>
+            {t(
+              'Online payment is not available. Buy a redemption code in the store, then redeem it here.'
+            )}
+          </p>
+          <Button
+            className='h-11 w-full gap-2 text-sm font-medium'
+            render={
+              <a
+                href={topupLink}
+                target='_blank'
+                rel='noopener noreferrer'
+              />
+            }
+          >
+            {t('Buy a redemption code')}
+            <ExternalLink className='h-4 w-4' />
+          </Button>
+        </div>
+      )}
 
       {/* Redemption Code Section */}
       {redemptionEnabled ? (
@@ -557,7 +587,7 @@ export function RechargeFormCard({
               {t('Redeem')}
             </Button>
           </div>
-          {topupLink && (
+          {topupLink && !redemptionOnlyMode && (
             <p className='text-muted-foreground text-xs'>
               {t('Need a redemption code?')}{' '}
               <a

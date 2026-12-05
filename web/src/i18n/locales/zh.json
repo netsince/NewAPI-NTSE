@@ -3698,6 +3698,8 @@
     "Loading setup status…": "正在加载设置状态…",
     "Loading verification methods...": "正在加载验证方式…",
     "Loading...": "加载中...",
+    "Buy a redemption code": "购买兑换码",
+    "Online payment is not available. Buy a redemption code in the store, then redeem it here.": "本站暂不支持在线支付。请先在商店购买兑换码，再回到这里兑换。",
     "Exclude from referral rebate": "不参与邀请返佣",
     "Whoever redeems this code will not pay their inviter a rebate": "兑换此码的人不会给其邀请人产生返佣",
     "Redemption rebate": "兑换码返佣",
